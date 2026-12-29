@@ -181,3 +181,29 @@ dialog select{width:100%;border:1px solid #49526b;border-radius:11px;background:
 :root[data-theme=light] .color-swatch[aria-pressed=true]{box-shadow:0 0 0 2px #28364d}
 :root[data-theme=light] button:focus-visible{outline-color:#365680}
 :root[data-theme=light] .card button:focus-visible{outline-color:var(--ink)}
+
+/* v0.3.15: portrait focus uses the viewport edges, not twice-inset content.
+   WebKit's translucent iOS status area extends below the reported top inset. */
+@media (orientation:portrait){
+ body.focus:not(.focus-draw),body.focus.focus-draw{
+  position:fixed;inset:0;margin:0;width:auto;height:auto;max-height:none;min-height:0;
+  padding-top:env(safe-area-inset-top);padding-bottom:0;
+ }
+ body.focus:not(.focus-draw) #focusBar,body.focus.focus-draw #focusBar{
+  flex:0 0 auto;margin:4px 0 0;
+  padding-bottom:max(4px,env(safe-area-inset-bottom));
+ }
+}
+@supports (-webkit-touch-callout:none){
+ @media (orientation:portrait){
+  body.focus:not(.focus-draw),body.focus.focus-draw{
+   padding-top:calc(env(safe-area-inset-top) + min(28px,env(safe-area-inset-top)));
+  }
+  /* A standalone PWA has no Safari toolbars to reserve space for. Use its
+     larger viewport, but keep the bottom controls above the home gesture. */
+  body.focus.installed-webapp{inset:0 0 auto;height:100lvh}
+  body.focus:not(.focus-draw).installed-webapp #focusBar,body.focus.focus-draw.installed-webapp #focusBar{
+   padding-bottom:max(8px,min(34px,env(safe-area-inset-bottom)));
+  }
+ }
+}

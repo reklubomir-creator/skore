@@ -163,6 +163,7 @@ wake.setWanted(enabled&&document.visibilityState==='visible')
 }
 wakeIndicator.onclick=()=>{if(wake.active)toast('Obrazovka zůstává zapnutá');else{syncWake();toast('Zkouším zapnout nezhasínání')}}
 function updateFocus(){
+const installed=window.matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;document.body.classList.toggle('installed-webapp',installed);
 const scoring=activeTab==='score';
 document.body.classList.toggle('focus',focusMode);
 document.body.classList.toggle('focus-draw',focusMode&&!scoring);
