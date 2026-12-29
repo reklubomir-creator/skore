@@ -140,3 +140,44 @@ dialog input[type=color]{width:70px;height:40px;padding:2px;cursor:pointer}
 }
 
 img.logo{object-fit:cover;display:block;flex-shrink:0;background:#171c2a;border:1px solid #3c465c}
+
+/* v0.3.14: light/dark/system appearance. Player cards retain their own colors. */
+dialog select{width:100%;border:1px solid #49526b;border-radius:11px;background:#121725;color:#fff;padding:12px;font:inherit;font-size:17px}
+:root[data-theme=light]{color-scheme:light;--bg:#f4f6fb;--surface:#fff;--mute:#526078;--line:#cbd4e2;--gold:#ffce72;--chart-axis:#6f7a8b;--chart-grid:#dbe1ec}
+:root[data-theme=light] html,:root[data-theme=light] body{color:#222e42}
+:root[data-theme=light] .icon,:root[data-theme=light] .secondary{background:#e2e8f2;color:#25364d}
+:root[data-theme=light] .header,:root[data-theme=light] .tabs{background:#e6ebf4}
+:root[data-theme=light] .tabs button[aria-current=page]{background:var(--gold);color:#171b28}
+:root[data-theme=light] .topActions .fullscreen-icon{background:var(--gold);color:#171b28}
+:root[data-theme=light] .link{color:#6b4608}
+:root[data-theme=light] .round-control{background:#e2e8f2;color:#24324a}
+:root[data-theme=light] .round-btn{background:#cbd6e7;color:#24324a}
+:root[data-theme=light] body.focus #focusBar,:root[data-theme=light] body.focus #focusLabel{color:#223047}
+:root[data-theme=light] .pager button{background:#e2e8f2;color:#25364d}
+:root[data-theme=light] dialog{background:#fff;color:#222e42;border-color:#cbd4e2;box-shadow:0 12px 50px #25334b26}
+:root[data-theme=light] dialog::backdrop{background:#23324b88}
+:root[data-theme=light] dialog input,:root[data-theme=light] dialog select,:root[data-theme=light] .nameChip{background:#f4f6fb;color:#223047;border-color:#c0ccdf}
+:root[data-theme=light] .nameChip[aria-pressed=true]{background:var(--gold);color:#171b28;border-color:#bc8e3b}
+:root[data-theme=light] dialog label.wakeSetting{background:#edf1f8;color:#25364d}
+:root[data-theme=light] .danger{background:#f5d6db!important;color:#812836}
+:root[data-theme=light] .legendChip{background:#e9eef6;color:#223047}
+:root[data-theme=light] .positive{color:#176247}
+:root[data-theme=light] .negative{color:#973344}
+:root[data-theme=light] .series-line{stroke:color-mix(in srgb,var(--series-color) 70%,#29354a)}
+:root[data-theme=light] .series-dot{fill:color-mix(in srgb,var(--series-color) 70%,#29354a)}
+:root[data-theme=light] #drawArea{background:radial-gradient(circle at center,#fbfcff,#e1e8f3 80%);border-color:#b9c9de}
+:root[data-theme=light] #drawPrompt{color:#25364d}
+:root[data-theme=light] #touchLimit{color:#526078}
+:root[data-theme=light] #drawPrompt .hand{color:#ab6e12}
+:root[data-theme=light] #drawStatus{color:#203049;text-shadow:0 1px 5px #fff}
+:root[data-theme=light] #progress{background:#ccd6e7}
+:root[data-theme=light] .finger:not(.winner){border-color:color-mix(in srgb,var(--finger) 65%,#26364f);color:#24364e}
+:root[data-theme=light] .welcome-features>div{background:#f3f6fb}
+:root[data-theme=light] .welcome-symbol{background:#e0e8f2;color:#886019}
+:root[data-theme=light] .welcome-install{background:#fff7e6;border-color:#ddbd78}
+:root[data-theme=light] .welcome-install h3{color:#794e0c}
+:root[data-theme=light] .welcome-install ol{color:#384760}
+:root[data-theme=light] .welcome-actions{background:#fff}
+:root[data-theme=light] .color-swatch[aria-pressed=true]{box-shadow:0 0 0 2px #28364d}
+:root[data-theme=light] button:focus-visible{outline-color:#365680}
+:root[data-theme=light] .card button:focus-visible{outline-color:var(--ink)}
