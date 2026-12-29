@@ -1,6 +1,6 @@
-# Counter 0.3.10
+# Counter 0.3.11
 
-Mobilní počítadlo skóre pro stolní hry, 1–12 hráčů, +1 klepnutím na kartu, rychlé úpravy po okraji, vlastní přírůstek nebo nastavení skóre, zpět a vynulování. Losování využívá více souběžných touch pointerů; 3 sekundy po poslední změně sestavy rovnoměrně vybere prst pomocí crypto.getRandomValues. Po zvednutí zůstane vítěz označený. Ukládání pouze na aktuálním zařízení; žádný backend.
+Mobilní počítadlo skóre pro stolní hry, 1–12 hráčů, −1 vlevo a +1 vpravo na kartě, rychlé úpravy dole, vlastní přírůstek nebo nastavení skóre, zpět a vynulování. Losování využívá více souběžných touch pointerů; 3 sekundy po poslední změně sestavy rovnoměrně vybere prst pomocí crypto.getRandomValues. Po zvednutí zůstane vítěz označený. Ukládání pouze na aktuálním zařízení; žádný backend.
 
 Test: `node test.cjs`; mobilní ověření vícedotyku vyžaduje fyzické zařízení.
 
@@ -28,3 +28,5 @@ Kola: začínají od 1, po zapsání skóre každému hráči se automaticky pos
 0.3.9: záložka Losování má kratší název.
 
 0.3.10: záložka má název Rozlosování.
+
+0.3.11: klepnutí vlevo odečte 1 bod, vpravo přičte 1 bod. Podržení otevře vlastní skóre bez změny bodů. Rychlé volby +5, +10, +20 / −5, −10, −20. V menu hráče lze vybrat barvu z palety nebo vlastní odstín; barva se uloží lokálně a používá se v grafu i historii.

@@ -36,3 +36,14 @@ console.log('Player removal, truly empty persisted roster, history and names pas
 
 let solo=L.initial().roundProgress;let score=-13;for(let i=0;i<30;i++){score=L.applyScore(score,i<26?1:-10);solo=L.advanceRound(solo,'single',['single']);}assert.equal(solo.number,1);assert.deepEqual(solo.seen,[]);assert.equal(L.setRound(solo,1).number,2);assert.equal(L.setRoundNumber(30).number,30);assert.throws(()=>L.setRoundNumber(0));assert.throws(()=>L.setRoundNumber(1.5));
 console.log('Screen-recording regression: 30 score taps with one player keep round 1; direct correction passed.');
+assert.deepEqual(L.quickScores,[5,10,20,-5,-10,-20]);
+assert.equal(L.cardDelta(49,0,100),-1);assert.equal(L.cardDelta(50,0,100),1);
+assert.deepEqual(L.playerColors({color:0}),L.palette[0]);assert.deepEqual(L.playerColors({color:0,customColor:'#000000'}),['#000000','#ffffff']);assert.deepEqual(L.playerColors({color:0,customColor:'#FFFFFF'}),['#ffffff','#000000']);assert.equal(L.validColor('red'),false);
+const c=L.initial();c.players[0].customColor='#aBc123';c.players[0].score=123;c.players[1].customColor='oops';const cc=L.normalize(c);assert.equal(cc.players[0].customColor,'#abc123');assert.equal(cc.players[0].score,123);assert.equal(cc.players[1].customColor,undefined);
+let task=null,holds=0;const g=L.createCardGesture(()=>holds++,fn=>{task=fn;return 1},()=>{task=null});
+g.down(1,10,10);g.up(1);assert(g.clickAllowed());assert.equal(task,null);
+g.down(2,20,20);task();assert.equal(holds,1);g.up(2);assert(!g.clickAllowed());
+g.down(3,10,10);g.move(3,30,10);assert(!g.clickAllowed());assert.equal(task,null);
+g.down(4,10,10);g.cancel(4);assert(!g.clickAllowed());assert.equal(task,null);
+g.down(5,10,10);g.up(5);assert(g.clickAllowed());
+console.log('Left/right, hold suppression, drag cancellation and custom color persistence passed.');
