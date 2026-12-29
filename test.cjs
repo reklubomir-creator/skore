@@ -56,3 +56,10 @@ assert.deepEqual(L.focusViewport(852,793,852,1.5),{height:793,nativeGap:0});
 assert.deepEqual(L.focusViewport(793,undefined,852),{height:793,nativeGap:20});
 assert.equal(L.focusViewport(0,0,852),null);
 console.log('Portrait focus visible viewport bounds and safe-area regression passed.');
+
+const fs=require('node:fs');const release=fs.readFileSync(__dirname+'/app.js','utf8').match(/const APP_VERSION='([^']+)'/)[1];
+const html=fs.readFileSync(__dirname+'/index.html','utf8');
+assert(html.includes('id="appVersion">v'+release+'</span>'));
+for(const asset of ['style.css','app.js','logic.js','wake.js'])assert(html.includes(asset+'?v='+release));
+assert(fs.readFileSync(__dirname+'/README.md','utf8').startsWith('# Counter '+release));
+console.log('Visible release version and cache-busted assets match.');
