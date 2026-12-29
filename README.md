@@ -1,4 +1,4 @@
-# Counter 0.3.6
+# Counter 0.3.7
 
 Mobilní počítadlo skóre pro stolní hry, 1–12 hráčů, +1 klepnutím na kartu, rychlé úpravy po okraji, vlastní přírůstek nebo nastavení skóre, zpět a vynulování. Losování využívá více souběžných touch pointerů; 3 sekundy po poslední změně sestavy rovnoměrně vybere prst pomocí crypto.getRandomValues. Po zvednutí zůstane vítěz označený. Ukládání pouze na aktuálním zařízení; žádný backend.
 
@@ -20,3 +20,5 @@ Kola: začínají od 1, po zapsání skóre každému hráči se automaticky pos
 0.3.5: tlačítko Hráči otevírá správu sestavy. Jednotlivé hráče lze odebrat křížkem, při smazání rozehraného skóre se vyžaduje potvrzení. Odebrat všechny ponechá skutečně prázdnou sestavu, resetuje kolo a uchová historii jmen pro hromadný výběr. Prázdný stav zůstane uložen i po obnovení.
 
 0.3.6: při jednom hráči se kolo posouvá výhradně ručně, opakované změny bodů jej nemění. Klepnutím na číslo kola lze přímo nastavit správné číslo. Dialog přidávání hráčů zůstane po každém úspěšném přidání otevřený až do tlačítka Hotovo.
+
+0.3.7: číslo kola v pravé svislé liště je na vlastním řádku pod nápisem Kolo. Bez zkrácení, až do 9999; klepnutím na něj lze číslo nadále nastavit.

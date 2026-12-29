@@ -59,3 +59,7 @@ dialog .wakeSetting input{width:24px;height:24px;flex:none;margin:1px 0 0;accent
 
 /* v0.3.6: round label is a tap target for direct correction */
 button.round-label{background:transparent;color:inherit;min-height:30px;white-space:nowrap;line-height:1.1;border-radius:6px;font-weight:850}button.round-label:active{background:#ffffff18}
+
+/* v0.3.7: no truncation of the round number, narrow landscape rail uses two lines */
+button.round-label{display:flex;align-items:center;justify-content:center;gap:3px;white-space:nowrap;overflow:visible}.round-number{font-variant-numeric:tabular-nums;font-weight:900}
+@media (orientation:landscape){body.focus:not(.focus-draw) #focusBar button.round-label{width:100%;height:auto;min-height:42px;flex-direction:column;gap:1px;padding:3px 1px;line-height:1.04;overflow:visible;text-overflow:clip}body.focus:not(.focus-draw) .round-word{font-size:10px}body.focus:not(.focus-draw) .round-number{font-size:17px;letter-spacing:-.3px;line-height:1.1;max-width:none;white-space:nowrap}}
