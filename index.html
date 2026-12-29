@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#111522"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon.png">
+<title>Counter – skóre a losování</title><link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><div class="brand"><div class="logo">#</div><div>Counter<small>Herní pomocník</small></div></div><button id="undo" class="icon" aria-label="Vrátit poslední změnu" title="Vrátit změnu">↶</button><button id="settings" class="icon" aria-label="Nastavení hry">⚙</button></header>
+<div id="focusBar" hidden><button id="leaveFocus" class="icon" aria-label="Ukončit celou obrazovku">✕</button><span id="focusLabel"></span><div id="focusPager" class="pager"></div><button id="wakeIndicator" class="icon wakeStatus" aria-live="polite" hidden>☀</button><button id="focusUndo" class="icon" aria-label="Vrátit změnu v celé obrazovce">↶</button><button id="focusResetDraw" class="secondary" hidden>Znovu</button></div><nav class="tabs" aria-label="Režim"><button aria-current="page" id="scoreTab">Skóre</button><button id="historyTab">Vývoj</button><button id="drawTab">Losování prstem</button></nav>
+<main id="scoreView">
+<section class="toolbar"><div><h1 id="gameTitle">Počítadlo skóre</h1><p id="playerCount"></p></div><div class="topActions"><button id="focusScore" class="icon" aria-label="Skóre na celou obrazovku" title="Celá obrazovka">⛶</button><button id="add" class="secondary">＋ Hráč</button></div></section>
+<div id="board" class="board" aria-label="Hráči"></div>
+<footer><div id="normalPager" class="pager"></div><button id="reset" class="link">Vynulovat skóre</button></footer>
+</main>
+<main id="historyView" hidden>
+<section class="toolbar"><div><h1>Vývoj skóre</h1><p id="historyCount"></p></div><button id="historyUndo" class="icon" aria-label="Vrátit poslední bodování">↶</button></section>
+<div class="historyScroll"><section class="historyCard"><h2>Průběh partie</h2><p class="historyNote">Osa dole = počet změn skóre.</p><div id="chart"></div><div id="chartLegend"></div></section><section class="historyCard"><h2>Aktuální pořadí</h2><div id="ranking"></div></section><section class="historyCard"><h2>Jednotlivé změny</h2><div id="timeline"></div><button id="moreHistory" class="secondary" hidden>Zobrazit další změny</button></section></div></main>
+<main id="drawView" hidden>
+<section class="drawtop"><div><h1> Kdo začíná?</h1><p>Každý přiloží jeden prst. Nechte je na displeji.</p></div><div class="topActions"><button id="focusDraw" class="icon" aria-label="Losování na celou obrazovku" title="Celá obrazovka">⛶</button><button class="secondary" id="clearDraw">Znovu</button></div></section>
+<div id="drawArea" role="region" aria-label="Dotyková plocha pro losování"><div id="drawPrompt"><span class="hand">◉</span><strong> Položte prsty sem</strong><small>Alespoň 2 prsty · po 3 sekundách vyberu jednoho</small><small id="touchLimit"></small></div><div id="markers"></div><div id="drawStatus" role="status" aria-live="polite"></div><div id="progress"><div></div></div></div>
+<footer><span id="drawCount">0 prstů</span><button id="namesDraw" class="link">Losovat ze jmen</button></footer>
+</main>
+<dialog id="dialog"><form id="form"><h2 id="modalTitle"></h2><div id="modalBody"></div><div class="modalActions"><button type="button" class="secondary" id="cancel">Zrušit</button><button class="primary" type="submit" id="confirm">Uložit</button></div></form></dialog>
+<div id="toast" role="status" aria-live="polite"></div><script src="logic.js"></script><script src="wake.js"></script><script src="app.js"></script>
+</body></html>
