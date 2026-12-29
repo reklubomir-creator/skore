@@ -24,7 +24,7 @@ for(let n=1;n<=12;n++)for(const [w,h,landscape] of [[320,420,false],[390,590,fal
 console.log('Full-width balanced rows for 1–12 players passed.');
 
 const ids=['a','b','c'];let rp=L.initial().roundProgress;
-rp=L.advanceRound(rp,'a',ids);assert.deepEqual(rp.seen,['a']);rp=L.advanceRound(rp,'a',ids);assert.deepEqual(rp.seen,['a']);rp=L.advanceRound(rp,'b',ids);rp=L.advanceRound(rp,'c',ids);assert.equal(rp.number,2);assert.deepEqual(rp.seen,[]);rp=L.advanceRound(rp,'c',ids);assert.deepEqual(rp.seen,[]);rp=L.advanceRound(rp,'a',ids);assert.equal(rp.number,2);assert.deepEqual(rp.seen,['a']);assert.equal(L.setRound(rp,-1).number,1);assert.equal(L.setRound(L.initial().roundProgress,-1).number,1);assert.equal(L.advanceRound(L.initial().roundProgress,'a',['a']).number,2);
+rp=L.advanceRound(rp,'a',ids);assert.deepEqual(rp.seen,['a']);rp=L.advanceRound(rp,'a',ids);assert.deepEqual(rp.seen,['a']);rp=L.advanceRound(rp,'b',ids);rp=L.advanceRound(rp,'c',ids);assert.equal(rp.number,2);assert.deepEqual(rp.seen,[]);rp=L.advanceRound(rp,'c',ids);assert.deepEqual(rp.seen,[]);rp=L.advanceRound(rp,'a',ids);assert.equal(rp.number,2);assert.deepEqual(rp.seen,['a']);assert.equal(L.setRound(rp,-1).number,1);assert.equal(L.setRound(L.initial().roundProgress,-1).number,1);assert.equal(L.advanceRound(L.initial().roundProgress,'a',['a']).number,1);
 const saved=L.initial();saved.roundProgress={number:3,seen:['p1','p1','gone'],carry:null};assert.deepEqual(L.normalize(saved).roundProgress,{number:3,seen:['p1'],carry:null});
 console.log('Automatic round progress, repeat taps, manual correction and migrated state passed.');
 
@@ -33,3 +33,6 @@ assert.deepEqual(L.rowLayout(6,L.layout(6,660,380,true,true),true,true).sizes,[3
 
 const roster=L.initial();roster.players[0].name='Adam';roster.players[1].name='Eva';roster.players[0].score=5;roster.history=[{id:'p1',before:0,after:5}];roster.roundProgress={number:2,seen:['p1'],carry:null};const one=L.removePlayers(roster,['p1']);assert.equal(one.players.length,1);assert.deepEqual(one.history,[]);assert.deepEqual(one.roundProgress.seen,[]);assert(one.names.includes('Adam'));const none=L.removePlayers(one,['p2']);assert.deepEqual(none.players,[]);assert.equal(none.roundProgress.number,1);assert.deepEqual(L.normalize(JSON.parse(JSON.stringify(none))).players,[]);assert(none.names.includes('Eva'));assert.equal(roster.players.length,2);
 console.log('Player removal, truly empty persisted roster, history and names passed.');
+
+let solo=L.initial().roundProgress;let score=-13;for(let i=0;i<30;i++){score=L.applyScore(score,i<26?1:-10);solo=L.advanceRound(solo,'single',['single']);}assert.equal(solo.number,1);assert.deepEqual(solo.seen,[]);assert.equal(L.setRound(solo,1).number,2);assert.equal(L.setRoundNumber(30).number,30);assert.throws(()=>L.setRoundNumber(0));assert.throws(()=>L.setRoundNumber(1.5));
+console.log('Screen-recording regression: 30 score taps with one player keep round 1; direct correction passed.');

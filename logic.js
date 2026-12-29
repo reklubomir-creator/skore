@@ -13,11 +13,12 @@ return {number,seen:[...new Set(Array.isArray(value?.seen)?value.seen.filter(id=
 }
 function advanceRound(progress,id,ids){
 const current=cleanRound(progress,ids);
-if(!ids.includes(id)||current.carry===id&&ids.length>1)return current;
+if(ids.length<2||!ids.includes(id)||current.carry===id)return current;
 const seen=[...new Set([...current.seen,id])];
 return seen.length===ids.length?{number:Math.min(9999,current.number+1),seen:[],carry:ids.length>1?id:null}:{number:current.number,seen,carry:null};
 }
-function setRound(progress,delta){return {number:Math.max(1,Math.min(9999,progress.number+delta)),seen:[],carry:null}}
+function setRoundNumber(number){if(!Number.isInteger(number)||number<1||number>9999)throw Error('Zadej číslo kola od 1 do 9999.');return {number,seen:[],carry:null}}
+function setRound(progress,delta){return setRoundNumber(Math.max(1,Math.min(9999,progress.number+delta)))}
 function sameRound(a,b){return !!a&&!!b&&a.number===b.number&&a.carry===b.carry&&a.seen.length===b.seen.length&&a.seen.every(id=>b.seen.includes(id))}
 function removePlayers(state,removedIds){
 const removed=new Set(removedIds),players=state.players.filter(p=>!removed.has(p.id)),ids=players.map(p=>p.id);
@@ -50,5 +51,5 @@ for(const t of byID.values()){const last=t.points.at(-1);t.points.push([history.
 return [...byID.values()];
 }
 function rangeFor(series){let min=0,max=0;for(const s of series)for(const p of s.points){min=Math.min(min,p[1]);max=Math.max(max,p[1])}if(min===max)max=min+1;let raw=(max-min)/4;let power=10**Math.floor(Math.log10(raw));let ratio=raw/power;let step=Math.max(1,(ratio<=1?1:ratio<=2?2:ratio<=5?5:10)*power);return {min:Math.floor(min/step)*step,max:Math.ceil(max/step)*step,step}}
-const api={palette,applyScore,randomIndex,initial,normalize,removePlayers,cleanRound,advanceRound,setRound,sameRound,layout,rowLayout,cleanNames,buildSeries,rangeFor};if(typeof module!=='undefined')module.exports=api;else root.CounterLogic=api
+const api={palette,applyScore,randomIndex,initial,normalize,removePlayers,cleanRound,advanceRound,setRound,setRoundNumber,sameRound,layout,rowLayout,cleanNames,buildSeries,rangeFor};if(typeof module!=='undefined')module.exports=api;else root.CounterLogic=api
 })(typeof window==='undefined'?globalThis:window);
