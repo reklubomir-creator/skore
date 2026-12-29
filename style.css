@@ -138,3 +138,5 @@ dialog input[type=color]{width:70px;height:40px;padding:2px;cursor:pointer}
  body.focus.focus-draw #drawStatus{bottom:23px}
  body.focus #focusBar:has(#focusPager button) #focusLabel{display:none}
 }
+
+img.logo{object-fit:cover;display:block;flex-shrink:0;background:#171c2a;border:1px solid #3c465c}

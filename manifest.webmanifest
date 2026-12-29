@@ -1,1 +1,26 @@
-{"name": "Counter – skóre a losování", "short_name": "Counter", "start_url": "./", "scope": "./", "display": "standalone", "background_color": "#111522", "theme_color": "#111522", "icons": [{"src": "icon.png", "sizes": "192x192", "type": "image/png"}, {"src": "icon.svg", "sizes": "any", "type": "image/svg+xml"}]}
+{
+  "name": "Counter – skóre a rozlosování",
+  "short_name": "Counter",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#111522",
+  "theme_color": "#111522",
+  "icons": [
+    {
+      "src": "icon.png?v=0.3.13",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-512.png?v=0.3.13",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "icon.svg?v=0.3.13",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

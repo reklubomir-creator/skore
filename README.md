@@ -1,4 +1,4 @@
-# Counter 0.3.12
+# Counter 0.3.13
 
 Mobilní počítadlo skóre pro stolní hry, 1–12 hráčů, −1 vlevo a +1 vpravo na kartě, rychlé úpravy dole, vlastní přírůstek nebo nastavení skóre, zpět a vynulování. Losování využívá více souběžných touch pointerů; 3 sekundy po poslední změně sestavy rovnoměrně vybere prst pomocí crypto.getRandomValues. Po zvednutí zůstane vítěz označený. Ukládání pouze na aktuálním zařízení; žádný backend.
 
@@ -32,3 +32,5 @@ Kola: začínají od 1, po zapsání skóre každému hráči se automaticky pos
 0.3.11: klepnutí vlevo odečte 1 bod, vpravo přičte 1 bod. Podržení otevře vlastní skóre bez změny bodů. Rychlé volby +5, +10, +20 / −5, −10, −20. V menu hráče lze vybrat barvu z palety nebo vlastní odstín; barva se uloží lokálně a používá se v grafu i historii.
 
 0.3.12: výrazná ikona čtyř šipek pro celoobrazovkový režim, ovládací lišta na výšku dole a na šířku skóre vpravo. Uvítací návod jednou v prohlížeči, kdykoliv dostupný z nastavení. Bezplatná Cloudflare Web Analytics na vlastní doméně měří návštěvy a zobrazení, nikoli hráče nebo skóre; respektuje DNT/GPC a volbu vypnutí měření.
+
+0.3.13: vlastní vektorová ikona dvou skórovacích karet, stejná v aplikaci, faviconě, náhledu sdílení a na ploše (PNG 180/192/512 a SVG).
