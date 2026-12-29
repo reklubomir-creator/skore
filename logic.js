@@ -21,7 +21,7 @@ function setRound(progress,delta){return {number:Math.max(1,Math.min(9999,progre
 function sameRound(a,b){return !!a&&!!b&&a.number===b.number&&a.carry===b.carry&&a.seen.length===b.seen.length&&a.seen.every(id=>b.seen.includes(id))}
 function layout(n,width,height,focus=false,landscape=width>height*1.25){
 let cols=n===1?1:n===2?2:width>=850?4:width>=630?3:landscape&&width>=500?3:2;
-if(landscape&&width>=700&&n>=4)cols=4;
+if(landscape&&width>=(focus?600:700)&&n>=4)cols=4;
 cols=Math.max(1,Math.min(cols,n));
 const gap=focus?6:8;
 const minHeight=focus?137:190;

@@ -27,3 +27,6 @@ const ids=['a','b','c'];let rp=L.initial().roundProgress;
 rp=L.advanceRound(rp,'a',ids);assert.deepEqual(rp.seen,['a']);rp=L.advanceRound(rp,'a',ids);assert.deepEqual(rp.seen,['a']);rp=L.advanceRound(rp,'b',ids);rp=L.advanceRound(rp,'c',ids);assert.equal(rp.number,2);assert.deepEqual(rp.seen,[]);rp=L.advanceRound(rp,'c',ids);assert.deepEqual(rp.seen,[]);rp=L.advanceRound(rp,'a',ids);assert.equal(rp.number,2);assert.deepEqual(rp.seen,['a']);assert.equal(L.setRound(rp,-1).number,1);assert.equal(L.setRound(L.initial().roundProgress,-1).number,1);assert.equal(L.advanceRound(L.initial().roundProgress,'a',['a']).number,2);
 const saved=L.initial();saved.roundProgress={number:3,seen:['p1','p1','gone'],carry:null};assert.deepEqual(L.normalize(saved).roundProgress,{number:3,seen:['p1'],carry:null});
 console.log('Automatic round progress, repeat taps, manual correction and migrated state passed.');
+
+assert.deepEqual(L.rowLayout(7,L.layout(7,660,380,true,true),true,true).sizes,[4,3]);
+assert.deepEqual(L.rowLayout(6,L.layout(6,660,380,true,true),true,true).sizes,[3,3]);
