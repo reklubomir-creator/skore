@@ -44,3 +44,12 @@ dialog .wakeSetting input{width:24px;height:24px;flex:none;margin:1px 0 0;accent
  body.focus:not(.focus-draw) #focusBar .pager button{width:36px;min-height:30px}
  @media(max-height:300px){body.focus:not(.focus-draw) #focusBar .icon{height:32px;width:32px}body.focus:not(.focus-draw) #focusBar .round-btn{height:25px}body.focus:not(.focus-draw) #focusBar .pager button{min-height:24px}}
 }
+
+/* v0.3.4: landscape card surfaces extend to the rounded edges, text and buttons remain inset. */
+@media (orientation:landscape) and (min-height:320px){
+ body.focus:not(.focus-draw){--edge-left:max(10px,calc(env(safe-area-inset-left)*.38));--edge-right:max(10px,calc(env(safe-area-inset-right)*.38));--extra-left:max(0px,calc(env(safe-area-inset-left) - var(--edge-left)));padding-left:var(--edge-left);padding-right:var(--edge-right)}
+ body.focus:not(.focus-draw) .board .row-start .card-top{padding-left:calc(5px + var(--extra-left))}
+ body.focus:not(.focus-draw) .board .row-start .card-controls{padding-left:calc(4px + var(--extra-left))}
+ /* When paging, controls occupy the center of the side rail; keep them clear of the cutout. */
+ body.focus:not(.focus-draw):has(#focusPager button){padding-right:max(10px,env(safe-area-inset-right))}
+}

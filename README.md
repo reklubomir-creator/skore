@@ -1,4 +1,4 @@
-# Counter 0.3.3
+# Counter 0.3.4
 
 Mobilní počítadlo skóre pro stolní hry, 1–12 hráčů, +1 klepnutím na kartu, rychlé úpravy po okraji, vlastní přírůstek nebo nastavení skóre, zpět a vynulování. Losování využívá více souběžných touch pointerů; 3 sekundy po poslední změně sestavy rovnoměrně vybere prst pomocí crypto.getRandomValues. Po zvednutí zůstane vítěz označený. Ukládání pouze na aktuálním zařízení; žádný backend.
 
@@ -14,3 +14,5 @@ Test: `node test.cjs`; mobilní ověření vícedotyku vyžaduje fyzické zaří
 
 Kola: začínají od 1, po zapsání skóre každému hráči se automaticky posunou. Opakované úpravy téhož hráče po uzavření kola se stále počítají k původnímu kolu, dokud nezačne bodovat jiný hráč. ± umožňují ruční posun; vlastní skóre 0 umožňuje zaznamenat hráče bez změny bodů. Kolo je uloženo lokálně, zobrazeno i v režimu celé obrazovky.
 0.3.3: na šířku má celoobrazovkové skóre úzký svislý ovládací pruh vpravo (ukončení, kolo, nezhasínání, krok zpět a případně stránkování). Karty získávají plnou výšku displeje; bez názvu a popisku Klepni +1. Na výšku zůstává lišta nahoře.
+
+0.3.4: na vyšším displeji v režimu na šířku se boční okraje zmenší (38 % původní bezpečné zóny, nejméně 10 px). První karta každého řádku zachovává bezpečný vnitřní odstup názvu a tlačítek. Při stránkování je pravá lišta v plné bezpečné zóně. Dolní odstup pro gesto systému zůstává.
