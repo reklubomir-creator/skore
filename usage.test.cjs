@@ -1,0 +1,10 @@
+const assert=require('node:assert/strict'),{create}=require('./usage');
+let t=0,display=true,allow=false,out=[];
+const u=create({now:()=>t,visible:()=>display,allowed:()=>allow,send:p=>out.push(p)});
+u.start();u.event('draw');u.flush();assert.equal(out.length,0);
+allow=true;u.start();t=10000;u.event('score');t=30000;u.flush();assert.deepEqual(out[0],{opens:1,engaged:1,visible:30,active:20,score:1,draw:0,games:1});
+t=50000;u.event('draw');t=60000;u.flush();assert.deepEqual(out[1],{opens:0,engaged:0,visible:30,active:30,score:0,draw:1,games:0});
+display=false;u.flush();t=90000;display=true;u.flush();assert.equal(out.length,2);
+t=100000;u.event('newGame');u.event('score');u.flush();assert.equal(out[2].games,1);assert.equal(out[2].visible,10);
+t=130000;allow=false;u.event('draw');u.flush();assert.equal(out.length,3);
+console.log('Opt-in, counts, idle/hidden time, opt-out and no identifiers verified.');

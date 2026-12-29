@@ -1,6 +1,6 @@
-# Counter 0.3.17
+# Counter 0.3.18
 
-Mobilní počítadlo skóre pro stolní hry, 1–12 hráčů, −1 vlevo a +1 vpravo na kartě, rychlé úpravy dole, vlastní přírůstek nebo nastavení skóre, zpět a vynulování. Losování využívá více souběžných touch pointerů; 3 sekundy po poslední změně sestavy rovnoměrně vybere prst pomocí crypto.getRandomValues. Po zvednutí zůstane vítěz označený. Ukládání pouze na aktuálním zařízení; žádný backend.
+Mobilní počítadlo skóre pro stolní hry, 1–12 hráčů, −1 vlevo a +1 vpravo na kartě, rychlé úpravy dole, vlastní přírůstek nebo nastavení skóre, zpět a vynulování. Losování využívá více souběžných touch pointerů; 3 sekundy po poslední změně sestavy rovnoměrně vybere prst pomocí crypto.getRandomValues. Po zvednutí zůstane vítěz označený. Hráči a partie se ukládají pouze na aktuálním zařízení. Volitelná anonymní statistika používání má izolovaný backend.
 
 Test: `node test.cjs`; mobilní ověření vícedotyku vyžaduje fyzické zařízení.
 
@@ -42,3 +42,7 @@ Kola: začínají od 1, po zapsání skóre každému hráči se automaticky pos
 0.3.16: horní odstup z 0.3.15 beze změny. Dolní lišta je uvnitř dynamického, skutečně viditelného viewportu (nikoli 100lvh), s rezervou pro gesto; při nativním spodním pruhu se zkrátí pouze přebytečný vnitřní odstup.
 
 0.3.17: verze viditelná pod logem, v nastavení i nenápadně v celoobrazovkové liště na výšku. Číslo čte přímo načtený skript aplikace.
+
+0.3.18: dobrovolná anonymní statistika po výslovném zaškrtnutí v návodu (nastavení), respektuje DNT/GPC a vypnutí návštěvnosti. Počítá otevření, aktivní otevření, viditelný a odhad aktivního času (do 120 sekund od skórování či losu), změny skóre bez hodnot, dokončené losy a partie s prvním záznamem. Žádné jméno, skóre, historie, cookie ani identifikátor; pouze agregované počty. Cloudflare Worker a Analytics Engine zdarma. Testy: node usage.test.cjs a node --test worker/analytics.test.mjs.
+
+Měření využití: soukromá datová sada Analytics Engine `counter_usage`, schéma `blob1='v1'`, `double1` měřená otevření, `double2` aktivní otevření, `double3` sekundy viditelnosti, `double4` odhad aktivních sekund, `double5` změny skóre, `double6` dokončené losy, `double7` rozehrané hry. Pro součty v SQL použít `SUM(doubleN * _sample_interval)`. Technický test před publikováním v 23:32 UTC dne 29.12.2026 je oddělen časovým filtrem; pro běžné reporty počítat od nasazení webu. Výsledky reprezentují jen dobrovolně měřená otevření, nikoliv unikátní hráče či přesný počet dokončených partií.
