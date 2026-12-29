@@ -1,4 +1,4 @@
-# Counter 0.3.1
+# Counter 0.3.2
 
 Mobilní počítadlo skóre pro stolní hry, 1–12 hráčů, +1 klepnutím na kartu, rychlé úpravy po okraji, vlastní přírůstek nebo nastavení skóre, zpět a vynulování. Losování využívá více souběžných touch pointerů; 3 sekundy po poslední změně sestavy rovnoměrně vybere prst pomocí crypto.getRandomValues. Po zvednutí zůstane vítěz označený. Ukládání pouze na aktuálním zařízení; žádný backend.
 
@@ -9,3 +9,8 @@ Test: `node test.cjs`; mobilní ověření vícedotyku vyžaduje fyzické zaří
 0.3.0: vývoj skóre aktuální partie jako krokový graf, pořadí a časová historie změn (starší záznamy bez času jsou označeny pouze číslem změny). Uložená jména se vybírají hromadně, lze je samostatně odstranit a přežijí novou partii.
 
 0.3.1: volitelné nezhasínání obrazovky (Screen Wake Lock API) při celoobrazovkovém skóre. Uvolnění při skrytí/ukončení, znovupřipojení při návratu, stavová ikona; nastavení je lokální a nezávislé na partii. Test: `node wake.test.cjs`.
+
+0.3.2: na šířku využívá celou bezpečnou plochu displeje. Řady se vyrovnají podle počtu hráčů, například 5 = 3+2, 6 = 3+3, 7 = 4+3 a 8 = 4+4; každá řada má plnou šířku bez prázdných polí. Při nedostatku výšky zůstávají celé karty na stránkách.
+
+Kola: začínají od 1, po zapsání skóre každému hráči se automaticky posunou. Opakované úpravy téhož hráče po uzavření kola se stále počítají k původnímu kolu, dokud nezačne bodovat jiný hráč. ± umožňují ruční posun; vlastní skóre 0 umožňuje zaznamenat hráče bez změny bodů. Kolo je uloženo lokálně, zobrazeno i v režimu celé obrazovky.
+Na šířku má celoobrazovkové skóre zkrácenou horní lištu bez názvu a popisku Klepni +1; vlevo ukončení, uprostřed kolo, vpravo vrácení a případně stránkování.

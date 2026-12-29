@@ -4,19 +4,38 @@ const maxScore=999999999;
 function validNumber(x){return typeof x==='number'&&Number.isSafeInteger(x)&&Math.abs(x)<=maxScore}
 function applyScore(current,value,mode='delta'){if(!validNumber(current)||!validNumber(value))throw Error('Zadej celé číslo.');const next=mode==='set'?value:current+value;if(!validNumber(next))throw Error('Příliš velká hodnota.');return next}
 function randomIndex(length,random=()=>globalThis.crypto.getRandomValues(new Uint32Array(1))[0]){if(!Number.isInteger(length)||length<1)throw Error('Chybí hráči.');const limit=4294967296-(4294967296%length);let n;do{n=random()}while(n>=limit);return n%length}
-function initial(){return {title:'Počítadlo skóre',players:[{id:'p1',name:'Hráč 1',score:0,color:0},{id:'p2',name:'Hráč 2',score:0,color:1}],history:[],names:[]}}
+function initial(){return {roundProgress:{number:1,seen:[],carry:null},title:'Počítadlo skóre',players:[{id:'p1',name:'Hráč 1',score:0,color:0},{id:'p2',name:'Hráč 2',score:0,color:1}],history:[],names:[]}}
 function cleanNames(items){const seen=new Set();return (Array.isArray(items)?items:[]).filter(n=>typeof n==='string').map(n=>n.trim().slice(0,40)).filter(n=>n&&!/^Hráč \d+$/i.test(n)&&!seen.has(n.toLocaleLowerCase('cs'))&&seen.add(n.toLocaleLowerCase('cs'))).slice(0,100)}
-function normalize(s){if(!s||!Array.isArray(s.players)||s.players.length<1||s.players.length>12)return initial();const seen=new Set();if(s.players.some(p=>!p||typeof p.id!=='string'||seen.has(p.id)||!seen.add(p.id)||typeof p.name!=='string'||!validNumber(p.score)||!Number.isInteger(p.color)||!palette[p.color]))return initial();return {title:typeof s.title==='string'&&s.title.trim()?s.title.slice(0,60):'Počítadlo skóre',players:s.players.map(p=>({id:p.id,name:p.name.slice(0,40),score:p.score,color:p.color})),history:Array.isArray(s.history)?s.history.filter(h=>h&&typeof h.id==='string'&&seen.has(h.id)&&validNumber(h.before)&&validNumber(h.after)).slice(-10000).map(h=>({id:h.id,before:h.before,after:h.after,at:Number.isSafeInteger(h.at)&&h.at>0?h.at:null})):[],names:cleanNames(Array.isArray(s.names)?s.names:s.players.map(p=>p.name))}}
-function layout(n,width,height,focus=false){
-const landscape=width>height*1.25;
+function normalize(s){if(!s||!Array.isArray(s.players)||s.players.length<1||s.players.length>12)return initial();const seen=new Set();if(s.players.some(p=>!p||typeof p.id!=='string'||seen.has(p.id)||!seen.add(p.id)||typeof p.name!=='string'||!validNumber(p.score)||!Number.isInteger(p.color)||!palette[p.color]))return initial();return {roundProgress:cleanRound(s.roundProgress,[...seen]),title:typeof s.title==='string'&&s.title.trim()?s.title.slice(0,60):'Počítadlo skóre',players:s.players.map(p=>({id:p.id,name:p.name.slice(0,40),score:p.score,color:p.color})),history:Array.isArray(s.history)?s.history.filter(h=>h&&typeof h.id==='string'&&seen.has(h.id)&&validNumber(h.before)&&validNumber(h.after)).slice(-10000).map(h=>({id:h.id,before:h.before,after:h.after,at:Number.isSafeInteger(h.at)&&h.at>0?h.at:null,...(h.roundBefore&&h.roundAfter?{roundBefore:cleanRound(h.roundBefore,[...seen]),roundAfter:cleanRound(h.roundAfter,[...seen]),round:Number.isInteger(h.round)&&h.round>=1?h.round:1}:{})})):[],names:cleanNames(Array.isArray(s.names)?s.names:s.players.map(p=>p.name))}}
+function cleanRound(value,ids){
+const number=Number.isInteger(value?.number)&&value.number>=1&&value.number<=9999?value.number:1;
+return {number,seen:[...new Set(Array.isArray(value?.seen)?value.seen.filter(id=>ids.includes(id)):[])],carry:ids.includes(value?.carry)?value.carry:null};
+}
+function advanceRound(progress,id,ids){
+const current=cleanRound(progress,ids);
+if(!ids.includes(id)||current.carry===id&&ids.length>1)return current;
+const seen=[...new Set([...current.seen,id])];
+return seen.length===ids.length?{number:Math.min(9999,current.number+1),seen:[],carry:ids.length>1?id:null}:{number:current.number,seen,carry:null};
+}
+function setRound(progress,delta){return {number:Math.max(1,Math.min(9999,progress.number+delta)),seen:[],carry:null}}
+function sameRound(a,b){return !!a&&!!b&&a.number===b.number&&a.carry===b.carry&&a.seen.length===b.seen.length&&a.seen.every(id=>b.seen.includes(id))}
+function layout(n,width,height,focus=false,landscape=width>height*1.25){
 let cols=n===1?1:n===2?2:width>=850?4:width>=630?3:landscape&&width>=500?3:2;
 if(landscape&&width>=700&&n>=4)cols=4;
 cols=Math.max(1,Math.min(cols,n));
 const gap=focus?6:8;
 const minHeight=focus?137:190;
 const maxRows=Math.max(1,Math.floor((height+gap)/(minHeight+gap)));
-const rows=Math.min(maxRows,Math.ceil(n/cols));
+const rows=Math.min(maxRows,Math.max(Math.ceil(n/cols),landscape&&focus&&n>=4?2:1));
 return {cols,rows,capacity:cols*rows,gap}
+}
+// Evenly distribute each page across available rows; every row fills its width.
+function rowLayout(count,layout,landscape=false,focus=false){
+const rows=Math.min(count,layout.rows,Math.max(Math.ceil(count/layout.cols),landscape&&focus&&count>=4?2:1));
+const sizes=Array.from({length:rows},(_,i)=>Math.floor(count/rows)+(i<count%rows?1:0));
+const gcd=(a,b)=>b?gcd(b,a%b):a;
+const tracks=sizes.reduce((a,b)=>a*b/gcd(a,b),1);
+return {rows,tracks,sizes,spans:sizes.flatMap(size=>Array(size).fill(tracks/size))};
 }
 function buildSeries(players,history){
 const byID=new Map(players.map(p=>[p.id,{...p,initial:p.score,first:false,points:[]}]));
@@ -27,5 +46,5 @@ for(const t of byID.values()){const last=t.points.at(-1);t.points.push([history.
 return [...byID.values()];
 }
 function rangeFor(series){let min=0,max=0;for(const s of series)for(const p of s.points){min=Math.min(min,p[1]);max=Math.max(max,p[1])}if(min===max)max=min+1;let raw=(max-min)/4;let power=10**Math.floor(Math.log10(raw));let ratio=raw/power;let step=Math.max(1,(ratio<=1?1:ratio<=2?2:ratio<=5?5:10)*power);return {min:Math.floor(min/step)*step,max:Math.ceil(max/step)*step,step}}
-const api={palette,applyScore,randomIndex,initial,normalize,layout,cleanNames,buildSeries,rangeFor};if(typeof module!=='undefined')module.exports=api;else root.CounterLogic=api
+const api={palette,applyScore,randomIndex,initial,normalize,cleanRound,advanceRound,setRound,sameRound,layout,rowLayout,cleanNames,buildSeries,rangeFor};if(typeof module!=='undefined')module.exports=api;else root.CounterLogic=api
 })(typeof window==='undefined'?globalThis:window);

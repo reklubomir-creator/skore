@@ -13,3 +13,17 @@ const players=[{id:'a',score:4},{id:'b',score:-5}];
 const series=L.buildSeries(players,[{id:'a',before:0,after:1},{id:'b',before:0,after:-5},{id:'a',before:1,after:4}]);
 assert.deepEqual(series[0].points,[[0,0],[1,0],[1,1],[3,1],[3,4],[3,4]]);assert.deepEqual(series[1].points.at(-1),[3,-5]);const bounds=L.rangeFor(series);assert(bounds.min<=-5&&bounds.max>=4&&bounds.step>0);
 console.log('Saved player names, migration and score timeline passed.');
+
+for(const [n,sizes] of [[4,[2,2]],[5,[3,2]],[6,[3,3]],[7,[4,3]],[8,[4,4]]]){
+  const layout=L.layout(n,730,320,true,true);const plan=L.rowLayout(n,layout,true,true);
+  assert.deepEqual(plan.sizes,sizes);let at=0;for(const size of plan.sizes){assert.equal(plan.spans.slice(at,at+size).reduce((a,b)=>a+b,0),plan.tracks);at+=size;}
+}
+for(let n=1;n<=12;n++)for(const [w,h,landscape] of [[320,420,false],[390,590,false],[730,280,true],[844,320,true],[1150,680,true]])for(const focus of [true,false]){
+ const layout=L.layout(n,w,h,focus,landscape);for(let start=0;start<n;start+=layout.capacity){const count=Math.min(layout.capacity,n-start);const plan=L.rowLayout(count,layout,landscape,focus);assert.equal(plan.sizes.reduce((a,b)=>a+b,0),count);assert(plan.rows<=layout.rows);assert(plan.sizes.every(x=>x<=layout.cols));let at=0;for(const size of plan.sizes){assert.equal(plan.spans.slice(at,at+size).reduce((a,b)=>a+b,0),plan.tracks);at+=size;}}
+}
+console.log('Full-width balanced rows for 1–12 players passed.');
+
+const ids=['a','b','c'];let rp=L.initial().roundProgress;
+rp=L.advanceRound(rp,'a',ids);assert.deepEqual(rp.seen,['a']);rp=L.advanceRound(rp,'a',ids);assert.deepEqual(rp.seen,['a']);rp=L.advanceRound(rp,'b',ids);rp=L.advanceRound(rp,'c',ids);assert.equal(rp.number,2);assert.deepEqual(rp.seen,[]);rp=L.advanceRound(rp,'c',ids);assert.deepEqual(rp.seen,[]);rp=L.advanceRound(rp,'a',ids);assert.equal(rp.number,2);assert.deepEqual(rp.seen,['a']);assert.equal(L.setRound(rp,-1).number,1);assert.equal(L.setRound(L.initial().roundProgress,-1).number,1);assert.equal(L.advanceRound(L.initial().roundProgress,'a',['a']).number,2);
+const saved=L.initial();saved.roundProgress={number:3,seen:['p1','p1','gone'],carry:null};assert.deepEqual(L.normalize(saved).roundProgress,{number:3,seen:['p1'],carry:null});
+console.log('Automatic round progress, repeat taps, manual correction and migrated state passed.');
