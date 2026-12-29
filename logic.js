@@ -6,7 +6,7 @@ function applyScore(current,value,mode='delta'){if(!validNumber(current)||!valid
 function randomIndex(length,random=()=>globalThis.crypto.getRandomValues(new Uint32Array(1))[0]){if(!Number.isInteger(length)||length<1)throw Error('Chybí hráči.');const limit=4294967296-(4294967296%length);let n;do{n=random()}while(n>=limit);return n%length}
 function initial(){return {roundProgress:{number:1,seen:[],carry:null},title:'Počítadlo skóre',players:[{id:'p1',name:'Hráč 1',score:0,color:0},{id:'p2',name:'Hráč 2',score:0,color:1}],history:[],names:[]}}
 function cleanNames(items){const seen=new Set();return (Array.isArray(items)?items:[]).filter(n=>typeof n==='string').map(n=>n.trim().slice(0,40)).filter(n=>n&&!/^Hráč \d+$/i.test(n)&&!seen.has(n.toLocaleLowerCase('cs'))&&seen.add(n.toLocaleLowerCase('cs'))).slice(0,100)}
-function normalize(s){if(!s||!Array.isArray(s.players)||s.players.length<1||s.players.length>12)return initial();const seen=new Set();if(s.players.some(p=>!p||typeof p.id!=='string'||seen.has(p.id)||!seen.add(p.id)||typeof p.name!=='string'||!validNumber(p.score)||!Number.isInteger(p.color)||!palette[p.color]))return initial();return {roundProgress:cleanRound(s.roundProgress,[...seen]),title:typeof s.title==='string'&&s.title.trim()?s.title.slice(0,60):'Počítadlo skóre',players:s.players.map(p=>({id:p.id,name:p.name.slice(0,40),score:p.score,color:p.color})),history:Array.isArray(s.history)?s.history.filter(h=>h&&typeof h.id==='string'&&seen.has(h.id)&&validNumber(h.before)&&validNumber(h.after)).slice(-10000).map(h=>({id:h.id,before:h.before,after:h.after,at:Number.isSafeInteger(h.at)&&h.at>0?h.at:null,...(h.roundBefore&&h.roundAfter?{roundBefore:cleanRound(h.roundBefore,[...seen]),roundAfter:cleanRound(h.roundAfter,[...seen]),round:Number.isInteger(h.round)&&h.round>=1?h.round:1}:{})})):[],names:cleanNames(Array.isArray(s.names)?s.names:s.players.map(p=>p.name))}}
+function normalize(s){if(!s||!Array.isArray(s.players)||s.players.length>12)return initial();const seen=new Set();if(s.players.some(p=>!p||typeof p.id!=='string'||seen.has(p.id)||!seen.add(p.id)||typeof p.name!=='string'||!validNumber(p.score)||!Number.isInteger(p.color)||!palette[p.color]))return initial();return {roundProgress:cleanRound(s.roundProgress,[...seen]),title:typeof s.title==='string'&&s.title.trim()?s.title.slice(0,60):'Počítadlo skóre',players:s.players.map(p=>({id:p.id,name:p.name.slice(0,40),score:p.score,color:p.color})),history:Array.isArray(s.history)?s.history.filter(h=>h&&typeof h.id==='string'&&seen.has(h.id)&&validNumber(h.before)&&validNumber(h.after)).slice(-10000).map(h=>({id:h.id,before:h.before,after:h.after,at:Number.isSafeInteger(h.at)&&h.at>0?h.at:null,...(h.roundBefore&&h.roundAfter?{roundBefore:cleanRound(h.roundBefore,[...seen]),roundAfter:cleanRound(h.roundAfter,[...seen]),round:Number.isInteger(h.round)&&h.round>=1?h.round:1}:{})})):[],names:cleanNames(Array.isArray(s.names)?s.names:s.players.map(p=>p.name))}}
 function cleanRound(value,ids){
 const number=Number.isInteger(value?.number)&&value.number>=1&&value.number<=9999?value.number:1;
 return {number,seen:[...new Set(Array.isArray(value?.seen)?value.seen.filter(id=>ids.includes(id)):[])],carry:ids.includes(value?.carry)?value.carry:null};
@@ -19,6 +19,10 @@ return seen.length===ids.length?{number:Math.min(9999,current.number+1),seen:[],
 }
 function setRound(progress,delta){return {number:Math.max(1,Math.min(9999,progress.number+delta)),seen:[],carry:null}}
 function sameRound(a,b){return !!a&&!!b&&a.number===b.number&&a.carry===b.carry&&a.seen.length===b.seen.length&&a.seen.every(id=>b.seen.includes(id))}
+function removePlayers(state,removedIds){
+const removed=new Set(removedIds),players=state.players.filter(p=>!removed.has(p.id)),ids=players.map(p=>p.id);
+return {...state,players,history:state.history.filter(event=>!removed.has(event.id)),names:cleanNames([...state.names,...state.players.filter(p=>removed.has(p.id)).map(p=>p.name)]),roundProgress:players.length?cleanRound(state.roundProgress,ids):initial().roundProgress};
+}
 function layout(n,width,height,focus=false,landscape=width>height*1.25){
 let cols=n===1?1:n===2?2:width>=850?4:width>=630?3:landscape&&width>=500?3:2;
 if(landscape&&width>=(focus?600:700)&&n>=4)cols=4;
@@ -46,5 +50,5 @@ for(const t of byID.values()){const last=t.points.at(-1);t.points.push([history.
 return [...byID.values()];
 }
 function rangeFor(series){let min=0,max=0;for(const s of series)for(const p of s.points){min=Math.min(min,p[1]);max=Math.max(max,p[1])}if(min===max)max=min+1;let raw=(max-min)/4;let power=10**Math.floor(Math.log10(raw));let ratio=raw/power;let step=Math.max(1,(ratio<=1?1:ratio<=2?2:ratio<=5?5:10)*power);return {min:Math.floor(min/step)*step,max:Math.ceil(max/step)*step,step}}
-const api={palette,applyScore,randomIndex,initial,normalize,cleanRound,advanceRound,setRound,sameRound,layout,rowLayout,cleanNames,buildSeries,rangeFor};if(typeof module!=='undefined')module.exports=api;else root.CounterLogic=api
+const api={palette,applyScore,randomIndex,initial,normalize,removePlayers,cleanRound,advanceRound,setRound,sameRound,layout,rowLayout,cleanNames,buildSeries,rangeFor};if(typeof module!=='undefined')module.exports=api;else root.CounterLogic=api
 })(typeof window==='undefined'?globalThis:window);

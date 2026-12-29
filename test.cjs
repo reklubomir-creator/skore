@@ -30,3 +30,6 @@ console.log('Automatic round progress, repeat taps, manual correction and migrat
 
 assert.deepEqual(L.rowLayout(7,L.layout(7,660,380,true,true),true,true).sizes,[4,3]);
 assert.deepEqual(L.rowLayout(6,L.layout(6,660,380,true,true),true,true).sizes,[3,3]);
+
+const roster=L.initial();roster.players[0].name='Adam';roster.players[1].name='Eva';roster.players[0].score=5;roster.history=[{id:'p1',before:0,after:5}];roster.roundProgress={number:2,seen:['p1'],carry:null};const one=L.removePlayers(roster,['p1']);assert.equal(one.players.length,1);assert.deepEqual(one.history,[]);assert.deepEqual(one.roundProgress.seen,[]);assert(one.names.includes('Adam'));const none=L.removePlayers(one,['p2']);assert.deepEqual(none.players,[]);assert.equal(none.roundProgress.number,1);assert.deepEqual(L.normalize(JSON.parse(JSON.stringify(none))).players,[]);assert(none.names.includes('Eva'));assert.equal(roster.players.length,2);
+console.log('Player removal, truly empty persisted roster, history and names passed.');
