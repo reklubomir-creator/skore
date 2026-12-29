@@ -63,3 +63,25 @@ button.round-label{background:transparent;color:inherit;min-height:30px;white-sp
 /* v0.3.7: no truncation of the round number, narrow landscape rail uses two lines */
 button.round-label{display:flex;align-items:center;justify-content:center;gap:3px;white-space:nowrap;overflow:visible}.round-number{font-variant-numeric:tabular-nums;font-weight:900}
 @media (orientation:landscape){body.focus:not(.focus-draw) #focusBar button.round-label{width:100%;height:auto;min-height:42px;flex-direction:column;gap:1px;padding:3px 1px;line-height:1.04;overflow:visible;text-overflow:clip}body.focus:not(.focus-draw) .round-word{font-size:10px}body.focus:not(.focus-draw) .round-number{font-size:17px;letter-spacing:-.3px;line-height:1.1;max-width:none;white-space:nowrap}}
+
+/* v0.3.8: full-bleed card surfaces, safety insets inside the cards only. */
+.add-players-dialog .modalActions{display:grid;grid-template-columns:1fr 1fr;gap:8px}.add-players-dialog .modalActions button{min-width:0;white-space:normal;line-height:1.15;padding:10px 6px}.add-cancel{display:block;color:var(--mute);margin:8px auto 0}
+body.focus:not(.focus-draw){width:100%;height:100vh;height:100dvh;max-width:none;padding:0;gap:0}
+body.focus:not(.focus-draw) #board{padding:0;gap:6px}
+body.focus:not(.focus-draw) .board .bottom-row .card-controls{padding-bottom:max(4px,env(safe-area-inset-bottom))}
+@media (orientation:portrait){
+ body.focus:not(.focus-draw) #focusBar{padding:env(safe-area-inset-top) max(4px,env(safe-area-inset-right)) 0 max(4px,env(safe-area-inset-left));margin:0 0 4px}
+}
+@media (orientation:landscape){
+ body.focus:not(.focus-draw){--extra-left:env(safe-area-inset-left);gap:4px;padding:0}
+ body.focus:not(.focus-draw) #focusBar{width:52px;min-width:52px;padding:0 2px max(2px,env(safe-area-inset-bottom));margin:0;gap:4px}
+ body.focus:not(.focus-draw) .board .row-start .card-top{padding-left:max(5px,var(--extra-left))}
+ body.focus:not(.focus-draw) .board .row-start .card-controls{padding-left:max(4px,var(--extra-left))}
+ body.focus:not(.focus-draw):has(#focusPager button){padding-right:0}
+ /* The pager may sit by a display cutout: keep it reachable. */
+ body.focus:not(.focus-draw):has(#focusPager button) #focusBar{width:calc(52px + env(safe-area-inset-right));padding-right:env(safe-area-inset-right)}
+}
+body.focus.focus-draw{padding:0;gap:0}
+body.focus.focus-draw #focusBar{padding:env(safe-area-inset-top) max(4px,env(safe-area-inset-right)) 0 max(4px,env(safe-area-inset-left));margin:0 0 4px}
+body.focus.focus-draw #drawArea{border-radius:0}
+body.focus.focus-draw #drawStatus{bottom:max(23px,env(safe-area-inset-bottom))}
