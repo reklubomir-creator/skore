@@ -121,7 +121,7 @@ b.append(button('Spravovat uložená jména','Spravovat uložená jména',()=>{d
 
 $('add').onclick=managePlayers;
 $('undo').onclick=undo;$('focusUndo').onclick=undo;$('historyUndo').onclick=undo;$('reset').onclick=()=>open('Vynulovat skóre?',b=>para(b,'Všichni hráči dostanou 0 bodů a začíná kolo 1. Jména a barvy zůstanou.'),()=>{state.players.forEach(p=>p.score=0);state.history=[];state.roundProgress=L.initial().roundProgress;historyLimit=40;save();render();toast('Nová partie připravena')},'Vynulovat');
-$('settings').onclick=()=>{let title,awakeOption;open('Nastavení hry',b=>{title=field(b,'Název hry',state.title);const label=document.createElement('label');label.className='wakeSetting';awakeOption=document.createElement('input');awakeOption.type='checkbox';awakeOption.checked=keepAwake;const desc=document.createElement('span');desc.append(textNode('strong','Nezhasínat při skóre na celé obrazovce'),textNode('small',navigator.wakeLock?'Platí jen po dobu bodování na celé obrazovce. Může zvýšit spotřebu baterie.':'Tento prohlížeč funkci nezhasínání nepodporuje.'));label.append(awakeOption,desc);b.append(label);para(b,'Skóre a jména se ukládají v tomto prohlížeči.');const line=document.createElement('div');line.className='rowBtns';line.append(button('Spravovat hráče','Spravovat aktuální hráče',()=>{dialog.close();managePlayers()},'secondary'));b.append(button('Nová sestava z uložených jmen','Nová sestava z uložených jmen',()=>{dialog.close();newLineup()},'primary'),line,button('Spravovat uložená jména','Spravovat uložená jména',()=>{dialog.close();manageNames()},'secondary'))},()=>{state.title=title.value.trim()||'Počítadlo skóre';keepAwake=awakeOption.checked;try{localStorage.setItem('counter.keepAwake',keepAwake?'1':'0')}catch{};save();render();syncWake()})};
+$('settings').onclick=()=>{let title,awakeOption;open('Nastavení hry',b=>{title=field(b,'Název hry',state.title);const label=document.createElement('label');label.className='wakeSetting';awakeOption=document.createElement('input');awakeOption.type='checkbox';awakeOption.checked=keepAwake;const desc=document.createElement('span');desc.append(textNode('strong','Nezhasínat při skóre na celé obrazovce'),textNode('small',navigator.wakeLock?'Platí jen po dobu bodování na celé obrazovce. Může zvýšit spotřebu baterie.':'Tento prohlížeč funkci nezhasínání nepodporuje.'));label.append(awakeOption,desc);b.append(label);b.append(button('Jak Counter funguje a přidání na plochu','Návod, instalace a soukromí',()=>{dialog.close();showWelcome()},'secondary'));para(b,'Skóre a jména se ukládají v tomto prohlížeči.');const line=document.createElement('div');line.className='rowBtns';line.append(button('Spravovat hráče','Spravovat aktuální hráče',()=>{dialog.close();managePlayers()},'secondary'));b.append(button('Nová sestava z uložených jmen','Nová sestava z uložených jmen',()=>{dialog.close();newLineup()},'primary'),line,button('Spravovat uložená jména','Spravovat uložená jména',()=>{dialog.close();manageNames()},'secondary'))},()=>{state.title=title.value.trim()||'Počítadlo skóre';keepAwake=awakeOption.checked;try{localStorage.setItem('counter.keepAwake',keepAwake?'1':'0')}catch{};save();render();syncWake()})};
 function svgNode(tag,attrs={},text=''){const el=document.createElementNS('http://www.w3.org/2000/svg',tag);for(const [k,v] of Object.entries(attrs))el.setAttribute(k,String(v));if(text)el.textContent=text;return el}
 function textNode(tag,text,cls=''){const el=document.createElement(tag);el.className=cls;el.textContent=text;return el}
 function renderHistory(){
@@ -189,3 +189,32 @@ for(const type of ['pointerup','pointercancel','lostpointercapture'])area.addEve
 area.addEventListener('contextmenu',e=>e.preventDefault());
 $('clearDraw').onclick=clearDraw;$('namesDraw').onclick=()=>{if(!state.players.length)return;const p=state.players[L.randomIndex(state.players.length)];open('Vyhrává '+p.name+'!',b=>para(b,'Náhodně vybrán z '+state.players.length+' hráčů.'),()=>{},'Hotovo')};
 window.addEventListener('resize',()=>{if(!result&&contacts.size)clearDraw()});document.addEventListener('visibilitychange',()=>{if(document.hidden&&!result)clearDraw();syncWake()});window.addEventListener('pagehide',()=>wake.setWanted(false));render();
+
+// Welcome is shown once per browser, without changing an existing game.
+const WELCOME_KEY='counter.welcomeSeen',ANALYTICS_KEY='counter.analyticsOptOut';
+const welcome=$('welcome'),analyticsOptOut=$('analyticsOptOut');
+function preference(key){try{return localStorage.getItem(key)==='1'}catch{return false}}
+function setPreference(key,value){try{localStorage.setItem(key,value?'1':'0')}catch{}}
+function doNotTrack(){return navigator.globalPrivacyControl===true||navigator.doNotTrack==='1'||navigator.doNotTrack==='yes'||window.doNotTrack==='1'}
+let analyticsLoaded=false;
+function startAnalytics(){
+ if(analyticsLoaded||location.hostname!=='skore.lubarek.cz'||doNotTrack()||analyticsOptOut.checked)return;
+ analyticsLoaded=true;
+ const beacon=document.createElement('script');
+ beacon.type='module';beacon.src='https://static.cloudflareinsights.com/beacon.min.js';
+ beacon.setAttribute('data-cf-beacon',JSON.stringify({token:'f5d6a4e6cd3544829f66072c2b1d316f'}));
+ document.body.append(beacon);
+}
+function showWelcome(){
+ analyticsOptOut.checked=preference(ANALYTICS_KEY)||doNotTrack();
+ analyticsOptOut.disabled=doNotTrack();
+ $('installedNotice').hidden=!(window.matchMedia('(display-mode: standalone)').matches||navigator.standalone===true);
+ if(!welcome.open){welcome.showModal();$('welcomeTitle').focus({preventScroll:true})}
+}
+welcome.addEventListener('close',()=>{
+ const wasOptedOut=preference(ANALYTICS_KEY);setPreference(WELCOME_KEY,true);
+ if(!doNotTrack())setPreference(ANALYTICS_KEY,analyticsOptOut.checked);
+ if(analyticsLoaded&&!wasOptedOut&&analyticsOptOut.checked)toast('Měření vypnuto pro příští otevření.');
+ else startAnalytics();
+});
+if(!preference(WELCOME_KEY))showWelcome();else{analyticsOptOut.checked=preference(ANALYTICS_KEY)||doNotTrack();startAnalytics()}
