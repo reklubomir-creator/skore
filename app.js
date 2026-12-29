@@ -162,7 +162,20 @@ wakeIndicator.hidden=!enabled;
 wake.setWanted(enabled&&document.visibilityState==='visible')
 }
 wakeIndicator.onclick=()=>{if(wake.active)toast('Obrazovka zůstává zapnutá');else{syncWake();toast('Zkouším zapnout nezhasínání')}}
+// The visible iOS web-app window may be shorter than its layout viewport.
+// Bound portrait focus to what can actually be seen, including its bottom bar.
+function measureFocusViewport(){
+ const viewport=window.visualViewport;
+ const dimensions=L.focusViewport(window.innerHeight,viewport?.height,window.screen?.height,viewport?.scale);
+ if(!dimensions)return;
+ const root=document.documentElement;
+ root.style.setProperty('--focus-visible-height',dimensions.height+'px');
+ root.style.setProperty('--focus-native-gap',dimensions.nativeGap+'px');
+}
+window.addEventListener('resize',measureFocusViewport);
+window.visualViewport?.addEventListener('resize',measureFocusViewport);
 function updateFocus(){
+ measureFocusViewport();
 const installed=window.matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;document.body.classList.toggle('installed-webapp',installed);
 const scoring=activeTab==='score';
 document.body.classList.toggle('focus',focusMode);

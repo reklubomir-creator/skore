@@ -74,5 +74,11 @@ for(const t of byID.values()){const last=t.points.at(-1);t.points.push([history.
 return [...byID.values()];
 }
 function rangeFor(series){let min=0,max=0;for(const s of series)for(const p of s.points){min=Math.min(min,p[1]);max=Math.max(max,p[1])}if(min===max)max=min+1;let raw=(max-min)/4;let power=10**Math.floor(Math.log10(raw));let ratio=raw/power;let step=Math.max(1,(ratio<=1?1:ratio<=2?2:ratio<=5?5:10)*power);return {min:Math.floor(min/step)*step,max:Math.ceil(max/step)*step,step}}
-const api={palette,quickScores,validColor,playerColors,cardDelta,createCardGesture,applyScore,randomIndex,initial,normalize,removePlayers,cleanRound,advanceRound,setRound,setRoundNumber,sameRound,layout,rowLayout,cleanNames,buildSeries,rangeFor};if(typeof module!=='undefined')module.exports=api;else root.CounterLogic=api
+function focusViewport(innerHeight,visualHeight,screenHeight,scale=1){
+ const height=Math.floor(Math.min(innerHeight>0?innerHeight:Infinity,visualHeight>0?visualHeight:Infinity));
+ if(!Number.isFinite(height)||height<120)return null;
+ const gap=scale>1.01?0:Math.max(0,(screenHeight>0?screenHeight:height)-height);
+ return {height,nativeGap:gap>=40?Math.min(20,gap):0};
+}
+const api={focusViewport,palette,quickScores,validColor,playerColors,cardDelta,createCardGesture,applyScore,randomIndex,initial,normalize,removePlayers,cleanRound,advanceRound,setRound,setRoundNumber,sameRound,layout,rowLayout,cleanNames,buildSeries,rangeFor};if(typeof module!=='undefined')module.exports=api;else root.CounterLogic=api
 })(typeof window==='undefined'?globalThis:window);

@@ -1,12 +1,12 @@
 <!doctype html>
 <html lang="cs">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#111522"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><link rel="manifest" href="manifest.webmanifest?v=0.3.15"><link rel="apple-touch-icon" href="icon-180.png?v=0.3.15">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#111522"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><link rel="manifest" href="manifest.webmanifest?v=0.3.16"><link rel="apple-touch-icon" href="icon-180.png?v=0.3.16">
 <script>try{var pref=localStorage.getItem('counter.theme');document.documentElement.dataset.theme=['light','dark'].includes(pref)?pref:(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark');document.querySelector('meta[name=theme-color]').content=document.documentElement.dataset.theme==='light'?'#f4f6fb':'#111522'}catch{}</script>
-<title>Counter – skóre a rozlosování</title><meta name="description" content="Herní pomocník: počítání skóre, sledování kol, vývoj partie a rozlosování prsty nebo ze jmen."><meta property="og:title" content="Counter · Herní pomocník"><meta property="og:description" content="Počítání skóre a rozlosování pro každou partii."><meta property="og:image" content="https://skore.lubarek.cz/icon-512.png"><meta property="og:image:width" content="512"><meta property="og:image:height" content="512"><link rel="icon" href="icon.svg?v=0.3.15" type="image/svg+xml"><link rel="stylesheet" href="style.css?v=0.3.15">
+<title>Counter – skóre a rozlosování</title><meta name="description" content="Herní pomocník: počítání skóre, sledování kol, vývoj partie a rozlosování prsty nebo ze jmen."><meta property="og:title" content="Counter · Herní pomocník"><meta property="og:description" content="Počítání skóre a rozlosování pro každou partii."><meta property="og:image" content="https://skore.lubarek.cz/icon-512.png"><meta property="og:image:width" content="512"><meta property="og:image:height" content="512"><link rel="icon" href="icon.svg?v=0.3.16" type="image/svg+xml"><link rel="stylesheet" href="style.css?v=0.3.16">
 </head>
 <body>
-<header><div class="brand"><img class="logo" src="icon.svg?v=0.3.15" alt=""><div>Counter<small>Herní pomocník</small></div></div><button id="undo" class="icon" aria-label="Vrátit poslední změnu" title="Vrátit změnu">↶</button><button id="settings" class="icon" aria-label="Nastavení hry">⚙</button></header>
+<header><div class="brand"><img class="logo" src="icon.svg?v=0.3.16" alt=""><div>Counter<small>Herní pomocník</small></div></div><button id="undo" class="icon" aria-label="Vrátit poslední změnu" title="Vrátit změnu">↶</button><button id="settings" class="icon" aria-label="Nastavení hry">⚙</button></header>
 <div id="focusBar" hidden><button id="leaveFocus" class="icon" aria-label="Ukončit celou obrazovku">✕</button><span id="focusLabel"></span><div id="focusRound" class="round-control" aria-label="Kolo"></div><div id="focusTools" class="focus-tools"><div id="focusPager" class="pager"></div><button id="wakeIndicator" class="icon wakeStatus" aria-live="polite" hidden>☀</button><button id="focusUndo" class="icon" aria-label="Vrátit změnu v celé obrazovce">↶</button><button id="focusResetDraw" class="secondary" hidden>Znovu</button></div></div><nav class="tabs" aria-label="Režim"><button aria-current="page" id="scoreTab">Skóre</button><button id="historyTab">Vývoj</button><button id="drawTab">Rozlosování</button></nav>
 <main id="scoreView">
 <section class="toolbar"><div><h1 id="gameTitle">Počítadlo skóre</h1><p id="playerCount"></p></div><div class="topActions"><div id="normalRound" class="round-control" aria-label="Kolo"></div><button id="focusScore" class="icon fullscreen-icon" aria-label="Skóre na celou obrazovku" title="Celá obrazovka"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9V3h6M15 3h6v6M21 15v6h-6M9 21H3v-6"/><path d="m3 3 6 6m12-6-6 6M3 21l6-6m12 6-6-6"/></svg></button><button id="add" class="secondary">Hráči</button></div></section>
@@ -23,7 +23,7 @@
 </main>
 <dialog id="welcome" aria-labelledby="welcomeTitle">
 <form method="dialog" class="welcome-layout">
-<div class="welcome-heading"><img class="logo" src="icon.svg?v=0.3.15" alt=""><div><h2 id="welcomeTitle" tabindex="-1">Vítej v Counteru!</h2><p>Herní pomocník pro každou partii.</p></div></div>
+<div class="welcome-heading"><img class="logo" src="icon.svg?v=0.3.16" alt=""><div><h2 id="welcomeTitle" tabindex="-1">Vítej v Counteru!</h2><p>Herní pomocník pro každou partii.</p></div></div>
 <div class="welcome-features">
 <div><span class="welcome-symbol" aria-hidden="true">#</span><div><strong>Skóre a kola</strong><p>Až 12 hráčů, vlastní barvy a uložená jména. Klepni vlevo −1, vpravo +1. Podržením zadáš vlastní skóre. Dole jsou rychlé volby ±5, ±10 a ±20.</p></div></div>
 <div><span class="welcome-symbol" aria-hidden="true">↗</span><div><strong>Vývoj partie</strong><p>Graf bodů, pořadí a historie změn. Kola se u více hráčů automaticky posouvají.</p></div></div>
@@ -37,5 +37,5 @@
 </form>
 </dialog>
 <dialog id="dialog"><form id="form"><h2 id="modalTitle"></h2><div id="modalBody"></div><div class="modalActions"><button type="button" class="secondary" id="cancel">Zrušit</button><button class="primary" type="submit" id="confirm">Uložit</button></div></form></dialog>
-<div id="toast" role="status" aria-live="polite"></div><script src="logic.js?v=0.3.15"></script><script src="wake.js?v=0.3.15"></script><script src="app.js?v=0.3.15"></script>
+<div id="toast" role="status" aria-live="polite"></div><script src="logic.js?v=0.3.16"></script><script src="wake.js?v=0.3.16"></script><script src="app.js?v=0.3.16"></script>
 </body></html>

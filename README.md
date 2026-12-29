@@ -1,4 +1,4 @@
-# Counter 0.3.15
+# Counter 0.3.16
 
 Mobilní počítadlo skóre pro stolní hry, 1–12 hráčů, −1 vlevo a +1 vpravo na kartě, rychlé úpravy dole, vlastní přírůstek nebo nastavení skóre, zpět a vynulování. Losování využívá více souběžných touch pointerů; 3 sekundy po poslední změně sestavy rovnoměrně vybere prst pomocí crypto.getRandomValues. Po zvednutí zůstane vítěz označený. Ukládání pouze na aktuálním zařízení; žádný backend.
 
@@ -38,3 +38,5 @@ Kola: začínají od 1, po zapsání skóre každému hráči se automaticky pos
 0.3.14: v nastavení volba vzhledu podle systému, světlý nebo tmavý, uložená v prohlížeči. Barvy skórovacích karet zůstávají nezměněné. Návod je kdykoli dostupný v nastavení.
 
 0.3.15: na výšku kotví režim celé obrazovky k okrajům viewportu; na iOS chrání horní jména dodatečným odstupem od průsvitného stavového pruhu a u webové aplikace na ploše využívá velký viewport s bezpečným dolním odstupem ovládání. Na šířku zůstává lišta vpravo.
+
+0.3.16: horní odstup z 0.3.15 beze změny. Dolní lišta je uvnitř dynamického, skutečně viditelného viewportu (nikoli 100lvh), s rezervou pro gesto; při nativním spodním pruhu se zkrátí pouze přebytečný vnitřní odstup.

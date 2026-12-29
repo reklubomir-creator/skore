@@ -186,7 +186,7 @@ dialog select{width:100%;border:1px solid #49526b;border-radius:11px;background:
    WebKit's translucent iOS status area extends below the reported top inset. */
 @media (orientation:portrait){
  body.focus:not(.focus-draw),body.focus.focus-draw{
-  position:fixed;inset:0;margin:0;width:auto;height:auto;max-height:none;min-height:0;
+  position:fixed;inset:0 0 auto;margin:0;width:auto;height:100dvh;max-height:var(--focus-visible-height,100dvh);min-height:0;
   padding-top:env(safe-area-inset-top);padding-bottom:0;
  }
  body.focus:not(.focus-draw) #focusBar,body.focus.focus-draw #focusBar{
@@ -199,11 +199,10 @@ dialog select{width:100%;border:1px solid #49526b;border-radius:11px;background:
   body.focus:not(.focus-draw),body.focus.focus-draw{
    padding-top:calc(env(safe-area-inset-top) + min(28px,env(safe-area-inset-top)));
   }
-  /* A standalone PWA has no Safari toolbars to reserve space for. Use its
-     larger viewport, but keep the bottom controls above the home gesture. */
-  body.focus.installed-webapp{inset:0 0 auto;height:100lvh}
+  /* iOS can report a larger layout viewport than the visible PWA window.
+     Never use the large viewport; reserve the control row inside 100dvh. */
   body.focus:not(.focus-draw).installed-webapp #focusBar,body.focus.focus-draw.installed-webapp #focusBar{
-   padding-bottom:max(8px,min(34px,env(safe-area-inset-bottom)));
+   padding-bottom:max(12px,calc(env(safe-area-inset-bottom) - min(20px,var(--focus-native-gap,0px))));
   }
  }
 }

@@ -47,3 +47,12 @@ g.down(3,10,10);g.move(3,30,10);assert(!g.clickAllowed());assert.equal(task,null
 g.down(4,10,10);g.cancel(4);assert(!g.clickAllowed());assert.equal(task,null);
 g.down(5,10,10);g.up(5);assert(g.clickAllowed());
 console.log('Left/right, hold suppression, drag cancellation and custom color persistence passed.');
+
+// Screenshot-style iOS viewport: 852px screen, WebKit visible window only 793px.
+assert.deepEqual(L.focusViewport(852,793,852),{height:793,nativeGap:20});
+assert.deepEqual(L.focusViewport(793,793,852),{height:793,nativeGap:20});
+assert.deepEqual(L.focusViewport(852,852,852),{height:852,nativeGap:0});
+assert.deepEqual(L.focusViewport(852,793,852,1.5),{height:793,nativeGap:0});
+assert.deepEqual(L.focusViewport(793,undefined,852),{height:793,nativeGap:20});
+assert.equal(L.focusViewport(0,0,852),null);
+console.log('Portrait focus visible viewport bounds and safe-area regression passed.');
