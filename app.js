@@ -1,6 +1,6 @@
 'use strict';
 const L=CounterLogic,$=id=>document.getElementById(id),KEY='counter.v1';
-const APP_VERSION='0.4.0';$('appVersion').textContent='v'+APP_VERSION;
+const APP_VERSION='0.4.1';$('appVersion').textContent='v'+APP_VERSION;
 let state=L.initial();try{state=L.normalize(JSON.parse(localStorage.getItem(KEY)))}catch{}
 const themeMedia=window.matchMedia('(prefers-color-scheme: light)');
 let themePreference='system';try{const saved=localStorage.getItem('counter.theme');if(['dark','light','system'].includes(saved))themePreference=saved}catch{}
@@ -126,7 +126,7 @@ b.append(button('Spravovat uložená jména','Spravovat uložená jména',()=>{d
 
 $('add').onclick=managePlayers;
 $('undo').onclick=undo;$('focusUndo').onclick=undo;$('historyUndo').onclick=undo;$('reset').onclick=()=>open('Vynulovat skóre?',b=>para(b,'Všichni hráči dostanou 0 bodů a začíná kolo 1. Jména a barvy zůstanou.'),()=>{usage.event('newGame');state.players.forEach(p=>p.score=0);state.history=[];state.roundProgress=L.initial().roundProgress;historyLimit=40;save();render();toast('Nová partie připravena')},'Vynulovat');
-$('settings').onclick=()=>{let title,awakeOption,themeOption,usageOption;open('Nastavení hry',b=>{title=field(b,'Název hry',state.title);const appearance=document.createElement('label');appearance.textContent='Vzhled aplikace';themeOption=document.createElement('select');themeOption.id='themePreference';for(const [v,t] of [['system','Podle systému'],['light','Světlý'],['dark','Tmavý']]){const opt=document.createElement('option');opt.value=v;opt.textContent=t;themeOption.append(opt)}themeOption.value=themePreference;appearance.append(themeOption);b.append(appearance);const label=document.createElement('label');label.className='wakeSetting';awakeOption=document.createElement('input');awakeOption.type='checkbox';awakeOption.checked=keepAwake;const desc=document.createElement('span');desc.append(textNode('strong','Nezhasínat při skóre na celé obrazovce'),textNode('small',navigator.wakeLock?'Platí jen po dobu bodování na celé obrazovce. Může zvýšit spotřebu baterie.':'Tento prohlížeč funkci nezhasínání nepodporuje.'));label.append(awakeOption,desc);b.append(label);const privacy=document.createElement('label');privacy.className='wakeSetting';usageOption=document.createElement('input');usageOption.type='checkbox';usageOption.checked=usageAllowed();usageOption.disabled=doNotTrack()||preference(ANALYTICS_KEY);const info=document.createElement('span');info.append(textNode('strong','Dobrovolné anonymní statistiky'),textNode('small','Jen souhrnné počty použití a čas, nikdy jména ani skóre.'));privacy.append(usageOption,info);b.append(privacy);b.append(button('Jak Counter funguje a přidání na plochu','Návod, instalace a soukromí',()=>{dialog.close();showWelcome()},'secondary'));para(b,'Jména, barvy, skóre a historie zůstávají v zařízení a nikam se neposílají.');const versionNote=textNode('p','Verze '+APP_VERSION,'version-note');b.append(versionNote);const line=document.createElement('div');line.className='rowBtns';line.append(button('Spravovat hráče','Spravovat aktuální hráče',()=>{dialog.close();managePlayers()},'secondary'));b.append(button('Nová sestava z uložených jmen','Nová sestava z uložených jmen',()=>{dialog.close();newLineup()},'primary'),line,button('Spravovat uložená jména','Spravovat uložená jména',()=>{dialog.close();manageNames()},'secondary'))},()=>{state.title=title.value.trim()||'Počítadlo skóre';themePreference=themeOption.value;try{localStorage.setItem('counter.theme',themePreference)}catch{}applyTheme();keepAwake=awakeOption.checked;try{localStorage.setItem('counter.keepAwake',keepAwake?'1':'0')}catch{};if(!doNotTrack()&&!preference(ANALYTICS_KEY))setPreference(USAGE_KEY,usageOption.checked);syncUsage();save();render();syncWake()})};
+$('settings').onclick=()=>{let title,awakeOption,themeOption,usageOption;open('Nastavení hry',b=>{title=field(b,'Název hry',state.title);const appearance=document.createElement('label');appearance.textContent='Vzhled aplikace';themeOption=document.createElement('select');themeOption.id='themePreference';for(const [v,t] of [['system','Podle systému'],['light','Světlý'],['dark','Tmavý']]){const opt=document.createElement('option');opt.value=v;opt.textContent=t;themeOption.append(opt)}themeOption.value=themePreference;appearance.append(themeOption);b.append(appearance);const label=document.createElement('label');label.className='wakeSetting';awakeOption=document.createElement('input');awakeOption.type='checkbox';awakeOption.checked=keepAwake;const desc=document.createElement('span');desc.append(textNode('strong','Nezhasínat při skóre na celé obrazovce'),textNode('small',navigator.wakeLock?'Platí při bodování a zobrazení vývoje na celé obrazovce. Může zvýšit spotřebu baterie.':'Tento prohlížeč funkci nezhasínání nepodporuje.'));label.append(awakeOption,desc);b.append(label);const privacy=document.createElement('label');privacy.className='wakeSetting';usageOption=document.createElement('input');usageOption.type='checkbox';usageOption.checked=usageAllowed();usageOption.disabled=doNotTrack()||preference(ANALYTICS_KEY);const info=document.createElement('span');info.append(textNode('strong','Dobrovolné anonymní statistiky'),textNode('small','Jen souhrnné počty použití a čas, nikdy jména ani skóre.'));privacy.append(usageOption,info);b.append(privacy);b.append(button('Jak Counter funguje a přidání na plochu','Návod, instalace a soukromí',()=>{dialog.close();showWelcome()},'secondary'));para(b,'Jména, barvy, skóre a historie zůstávají v zařízení a nikam se neposílají.');const versionNote=textNode('p','Verze '+APP_VERSION,'version-note');b.append(versionNote);const line=document.createElement('div');line.className='rowBtns';line.append(button('Spravovat hráče','Spravovat aktuální hráče',()=>{dialog.close();managePlayers()},'secondary'));b.append(button('Nová sestava z uložených jmen','Nová sestava z uložených jmen',()=>{dialog.close();newLineup()},'primary'),line,button('Spravovat uložená jména','Spravovat uložená jména',()=>{dialog.close();manageNames()},'secondary'))},()=>{state.title=title.value.trim()||'Počítadlo skóre';themePreference=themeOption.value;try{localStorage.setItem('counter.theme',themePreference)}catch{}applyTheme();keepAwake=awakeOption.checked;try{localStorage.setItem('counter.keepAwake',keepAwake?'1':'0')}catch{};if(!doNotTrack()&&!preference(ANALYTICS_KEY))setPreference(USAGE_KEY,usageOption.checked);syncUsage();save();render();syncWake()})};
 function svgNode(tag,attrs={},text=''){const el=document.createElementNS('http://www.w3.org/2000/svg',tag);for(const [k,v] of Object.entries(attrs))el.setAttribute(k,String(v));if(text)el.textContent=text;return el}
 function textNode(tag,text,cls=''){const el=document.createElement(tag);el.className=cls;el.textContent=text;return el}
 function renderHistory(){
@@ -149,7 +149,7 @@ $('moreHistory').hidden=count<=historyLimit;
 }
 $('moreHistory').onclick=()=>{historyLimit+=40;renderHistory()};
 function tab(which){
-activeTab=which;const scoring=which==='score',history=which==='history';$('scoreView').hidden=!scoring;$('historyView').hidden=!history;$('drawView').hidden=which!=='draw';for(const [id,key] of [['scoreTab','score'],['historyTab','history'],['drawTab','draw']])$(id).setAttribute('aria-current',which===key?'page':'false');if(scoring){clearDraw();render()}else if(history){clearDraw();renderHistory()}else drawUpdate();if(focusMode)updateFocus()
+activeTab=which;const scoring=which==='score',history=which==='history';$('scoreView').hidden=!scoring;$('historyView').hidden=!history;$('drawView').hidden=which!=='draw';for(const [id,key] of [['scoreTab','score'],['historyTab','history'],['drawTab','draw']])$(id).setAttribute('aria-current',which===key?'page':'false');if(focusMode)updateFocus();if(scoring){clearDraw();render()}else if(history){clearDraw();renderHistory()}else drawUpdate()
 }
 const wakeIndicator=$('wakeIndicator');
 const wake=createWakeController(navigator.wakeLock,status=>{
@@ -158,7 +158,7 @@ wakeIndicator.textContent=status==='active'?'☀':status==='requesting'?'…':'�
 wakeIndicator.setAttribute('aria-label',labels[status]||labels.off);wakeIndicator.title=labels[status]||labels.off
 });
 function syncWake(){
-const enabled=keepAwake&&focusMode&&activeTab==='score';
+const enabled=keepAwake&&focusMode&&activeTab!=='draw';
 wakeIndicator.hidden=!enabled;
 wake.setWanted(enabled&&document.visibilityState==='visible')
 }
@@ -178,10 +178,11 @@ window.visualViewport?.addEventListener('resize',measureFocusViewport);
 function updateFocus(){
  measureFocusViewport();
 const installed=window.matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;document.body.classList.toggle('installed-webapp',installed);
-const scoring=activeTab==='score';
+const scoring=activeTab==='score',history=activeTab==='history',drawing=activeTab==='draw';
 document.body.classList.toggle('focus',focusMode);
-document.body.classList.toggle('focus-draw',focusMode&&!scoring);
-$('focusBar').hidden=!focusMode;$('focusLabel').replaceChildren(textNode('span',scoring?state.title:'Rozlosování','focus-title'),textNode('small','v'+APP_VERSION,'focus-version'));$('focusPager').hidden=!scoring;$('focusRound').hidden=!scoring;$('focusUndo').hidden=!scoring;$('focusResetDraw').hidden=scoring;
+document.body.classList.toggle('focus-draw',focusMode&&drawing);
+document.body.classList.toggle('focus-history',focusMode&&history);
+$('focusBar').hidden=!focusMode;$('focusLabel').replaceChildren(textNode('span',scoring?state.title:history?'Vývoj skóre':'Rozlosování','focus-title'),textNode('small','v'+APP_VERSION,'focus-version'));$('focusPager').hidden=!scoring;$('focusRound').hidden=!scoring;$('focusUndo').hidden=!scoring;$('focusHistory').hidden=!scoring;$('focusBack').hidden=!history;$('focusResetDraw').hidden=!drawing;
 syncWake();if(scoring)requestAnimationFrame(render)
 }
 let nativeFull=false;
@@ -192,6 +193,9 @@ async function leaveFocus(){
 focusMode=false;nativeFull=false;updateFocus();if(document.fullscreenElement)try{await document.exitFullscreen()}catch{}
 }
 document.addEventListener('fullscreenchange',()=>{if(nativeFull&&!document.fullscreenElement){nativeFull=false;focusMode=false;updateFocus()}});
+// Keep native fullscreen, the current game, pagination and wake lock intact.
+$('focusHistory').onclick=()=>{if(focusMode&&activeTab==='score'){tab('history');document.querySelector('.historyScroll').scrollTop=0;$('focusBack').focus({preventScroll:true})}};
+$('focusBack').onclick=()=>{if(focusMode&&activeTab==='history'){tab('score');$('focusHistory').focus({preventScroll:true})}};
 $('focusScore').onclick=()=>enterFocus('score');$('focusDraw').onclick=()=>enterFocus('draw');$('leaveFocus').onclick=leaveFocus;$('focusResetDraw').onclick=()=>clearDraw();
 $('scoreTab').onclick=()=>tab('score');$('historyTab').onclick=()=>tab('history');$('drawTab').onclick=()=>tab('draw');
 const reports=navigator.maxTouchPoints;$('touchLimit').textContent=reports>0?'Prohlížeč hlásí '+reports+' současných dotyků. Pro více hráčů použij losování ze jmen.':'Vícedotyk vyžaduje dotykový displej.';

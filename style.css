@@ -212,3 +212,25 @@ dialog select{width:100%;border:1px solid #49526b;border-radius:11px;background:
 #focusLabel .focus-title{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.15}
 #focusLabel .focus-version{display:block;font-size:10px;font-weight:650;line-height:1.12;color:var(--mute)}
 #modalBody .version-note{font-size:12px;color:var(--mute);margin:7px 0}
+
+/* v0.4.1: open the existing score timeline without leaving fullscreen. */
+#focusHistory{display:grid;place-items:center;flex:none}
+.focus-history-icon svg{width:24px;height:24px;display:block}
+#focusBack{flex:none;padding:7px 12px;min-height:37px;background:var(--gold);color:#171b28}
+body.focus.focus-history #historyView{order:1;min-width:0;padding:0 max(8px,env(safe-area-inset-right)) 0 max(8px,env(safe-area-inset-left))}
+body.focus.focus-history #historyView .toolbar{display:flex!important;flex-wrap:nowrap;padding:6px 4px 10px}
+body.focus.focus-history #focusPager,body.focus.focus-history #focusRound{display:none!important}
+body.focus.focus-history #focusLabel{display:block!important}
+@media (orientation:portrait){
+ body.focus #focusBar .focus-tools{gap:4px;flex-shrink:1;min-width:0}
+ body.focus:not(.focus-draw):not(.focus-history) #focusBar{flex-wrap:wrap}
+ body.focus:not(.focus-draw):not(.focus-history) #focusBar .focus-tools{flex-wrap:wrap;justify-content:flex-end;margin-left:auto}
+ body.focus:not(.focus-draw):not(.focus-history) #focusBar #focusLabel{min-width:0}
+}
+@media (orientation:landscape){
+ body.focus:not(.focus-draw):not(.focus-history) #focusBar{overflow-y:auto;overflow-x:hidden}
+ body.focus.focus-history{flex-direction:column;padding-top:env(safe-area-inset-top)}
+ body.focus.focus-history #focusBar{width:100%;min-width:0;flex-direction:row;align-items:center;padding:4px max(8px,env(safe-area-inset-right)) max(4px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));margin:0;gap:8px;overflow:visible}
+ body.focus.focus-history #focusLabel{display:block}
+ body.focus.focus-history #focusTools{flex-direction:row;margin:0;gap:6px}
+}
