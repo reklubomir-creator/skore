@@ -92,3 +92,26 @@ assert(support.includes('aria-label="Podpořit provoz aplikace"'));
 assert(html.match(/<header>[\s\S]*id="supportHeart"[\s\S]*<\/header>/));
 assert(!support.includes('onclick'));
 console.log('Optional support opens a separate tab without changing game state.');
+
+// The two orientations use one guarded confirmation; Cancel is non-mutating.
+const appCode=fs.readFileSync(__dirname+'/app.js','utf8');
+assert(html.match(/id="focusNewGamePortrait"[^>]+aria-label="Nové počítání"/));
+assert(html.match(/id="focusNewGameSide"[^>]+aria-label="Nové počítání"/));
+assert(html.indexOf('id="focusNewGameSide"')>html.indexOf('id="focusRound"'));
+assert(html.indexOf('id="focusNewGameSide"')<html.indexOf('id="focusTools"'));
+assert(appCode.includes("$('focusVersion').hidden=scoring"));
+assert(appCode.includes("$('focusNewGamePortrait').hidden=$('focusNewGameSide').hidden=!scoring"));
+assert(appCode.includes("$('focusNewGamePortrait').onclick=$('focusNewGameSide').onclick=()=>{if(focusMode&&activeTab==='score')confirmReset(true)}"));
+const vm=require('node:vm');
+const confirmResetCode=appCode.slice(appCode.indexOf('function confirmReset('),appCode.indexOf("$('reset').onclick=()=>confirmReset()"));
+let staged;let resets=0,saves=0,rendered=0,newLineups=0,closes=0;let stagedOption=null;
+const existing={players:[{id:'one',name:'Test A',color:1,score:37},{id:'two',name:'Test B',customColor:'#123456',score:2.5}],history:[{id:'one',before:0,after:37}],roundProgress:L.setRoundNumber(4),names:['Test A','Test B']};
+const ctx=vm.createContext({L,state:existing,historyLimit:120,open:(title,build,action,label)=>{staged={title,build,action,label};build({append:node=>{stagedOption=node}})},button:(text,label,handler,cls)=>({text,label,handler,cls}),para:()=>{},dialog:{close:()=>closes++},newLineup:()=>newLineups++,usage:{event:()=>resets++},save:()=>saves++,render:()=>rendered++,toast:()=>{}});
+vm.runInContext(confirmResetCode,ctx);
+ctx.confirmReset(true);assert.equal(staged.title,'Nové počítání?');assert.equal(staged.label,'Vynulovat');assert.equal(existing.players[0].score,37);assert.equal(existing.history.length,1);assert.equal(resets,0);
+// Closing without invoking the staged confirmation cannot change state.
+ctx.dialog.close();assert.equal(existing.players[0].score,37);assert.equal(existing.roundProgress.number,4);assert.equal(saves,0);
+// New lineup opens the existing independent picker; it does not reset until that picker confirms.
+ctx.confirmReset(true);stagedOption.handler();assert.equal(newLineups,1);assert.equal(existing.players[1].score,2.5);assert.equal(resets,0);
+ctx.confirmReset(true);staged.action();assert.equal(existing.players[0].score,0);assert.equal(existing.players[1].score,0);assert.equal(existing.players[0].name,'Test A');assert.equal(existing.players[1].customColor,'#123456');assert.equal(existing.history.length,0);assert.equal(existing.roundProgress.number,1);assert.equal(resets,1);assert.equal(saves,1);assert.equal(rendered,1);
+console.log('Fullscreen new game is confirmation-gated, preserves current player names/colors, and can open the existing lineup picker.');

@@ -257,3 +257,19 @@ dialog.custom-score-dialog .modalActions{display:none!important}
 /* Dobrovolná podpora v běžném záhlaví, nikdy v režimu celé obrazovky. */
 header .brand{min-width:0}header .brand>.logo{flex:none}header .brand>div{min-width:0}header .support-heart{display:grid;place-items:center;flex:none;color:var(--mute);text-decoration:none;touch-action:manipulation;-webkit-tap-highlight-color:transparent}header .support-heart svg{width:21px;height:21px}header .support-heart:focus-visible{outline:3px solid var(--gold);outline-offset:2px}header .support-heart:hover{color:var(--gold)}
 @media(max-width:360px) and (orientation:portrait){header{gap:6px}header .brand{gap:7px}header .brand>.logo{width:35px;height:35px}header .icon{width:42px;height:42px}}
+
+/* Nové počítání v celé obrazovce; potvrzení před resetem, bez zásahu do hry. */
+#focusNewGamePortrait,#focusNewGameSide{display:none}
+.new-count-lineup{white-space:normal}
+@media (orientation:portrait){
+ body.focus:not(.focus-draw):not(.focus-history) #focusBar #focusLabel{min-width:101px;flex:1 1 101px}
+ body.focus:not(.focus-draw):not(.focus-history) #focusBar:has(#focusPager button) #focusLabel{display:block}
+ #focusNewGamePortrait{display:block;font-size:12px;line-height:1.15;background:var(--surface);color:var(--gold);border-radius:8px;min-height:30px;padding:5px 7px;margin-top:3px;white-space:nowrap;max-width:100%}
+ :root[data-theme=light] #focusNewGamePortrait{background:#e2e8f2;color:#25364d}
+}
+@media (orientation:landscape){
+ body.focus:not(.focus-draw):not(.focus-history) #focusBar #focusNewGameSide{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:2px;width:44px;height:44px;min-height:44px;margin-top:auto;padding:2px;color:var(--gold)}
+ #focusNewGameSide svg{width:21px;height:21px;display:block}
+ #focusNewGameSide span{font-size:10px;font-weight:800;line-height:1.04}
+ :root[data-theme=light] body.focus:not(.focus-draw):not(.focus-history) #focusBar #focusNewGameSide{color:#25364d}
+}
