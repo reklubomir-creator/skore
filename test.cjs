@@ -83,3 +83,12 @@ const fractional=L.initial();fractional.players[0].score=2.5;fractional.history=
 const restored=L.normalize(JSON.parse(JSON.stringify(fractional)));assert.equal(restored.players[0].score,2.5);assert.equal(restored.history[0].after,2.5);
 const decimalSeries=L.buildSeries([{id:'a',score:0.25}],[{id:'a',before:0,after:0.25}]);const decimalRange=L.rangeFor(decimalSeries);assert(decimalRange.max>=0.25&&decimalRange.step<1);
 console.log('Decimal input, exact sums, Czech display, preserved history and chart range passed.');
+
+// The support shortcut is deliberately a normal link, not an action that can submit payment or game data.
+const support=html.match(/<a id="supportHeart"[^>]+>/)?.[0];assert(support);
+assert(support.includes('href="https://lubarek.cz/podpora.html?app=score"'));
+assert(support.includes('target="_blank"'));assert(support.includes('rel="noopener noreferrer"'));
+assert(support.includes('aria-label="Podpořit provoz aplikace"'));
+assert(html.match(/<header>[\s\S]*id="supportHeart"[\s\S]*<\/header>/));
+assert(!support.includes('onclick'));
+console.log('Optional support opens a separate tab without changing game state.');

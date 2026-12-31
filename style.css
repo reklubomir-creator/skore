@@ -253,3 +253,7 @@ dialog.custom-score-dialog .modalActions{display:none!important}
  .board.compact .card-controls button{font-size:clamp(15px,min(2.4vw,calc(var(--row-size,200px)*.105)),26px);min-height:clamp(28px,calc(var(--row-size,200px)*.15),58px)}
  .board .score-hit{font-size:clamp(16px,min(2.6vw,calc(var(--row-size,200px)*.12)),30px);opacity:.85}
 }
+
+/* Dobrovolná podpora v běžném záhlaví, nikdy v režimu celé obrazovky. */
+header .brand{min-width:0}header .brand>.logo{flex:none}header .brand>div{min-width:0}header .support-heart{display:grid;place-items:center;flex:none;color:var(--mute);text-decoration:none;touch-action:manipulation;-webkit-tap-highlight-color:transparent}header .support-heart svg{width:21px;height:21px}header .support-heart:focus-visible{outline:3px solid var(--gold);outline-offset:2px}header .support-heart:hover{color:var(--gold)}
+@media(max-width:360px) and (orientation:portrait){header{gap:6px}header .brand{gap:7px}header .brand>.logo{width:35px;height:35px}header .icon{width:42px;height:42px}}
