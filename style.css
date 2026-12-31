@@ -273,3 +273,11 @@ header .brand{min-width:0}header .brand>.logo{flex:none}header .brand>div{min-wi
  #focusNewGameSide span{font-size:10px;font-weight:800;line-height:1.04}
  :root[data-theme=light] body.focus:not(.focus-draw):not(.focus-history) #focusBar #focusNewGameSide{color:#25364d}
 }
+
+/* Nová sestava: add multiple names without leaving the staged dialog. */
+.lineup-add-row{display:flex;align-items:flex-end;gap:8px}
+.lineup-add-row label{flex:1;min-width:0;margin:8px 0 0}
+.lineup-add-row button{flex:none;min-height:44px;white-space:nowrap;margin:0;padding:10px 12px}
+.lineup-count{font-weight:750;color:var(--mute);margin:10px 0}
+.lineup-error{font-size:14px;color:var(--gold);margin:8px 0 0}
+.lineup-error:empty{display:none}

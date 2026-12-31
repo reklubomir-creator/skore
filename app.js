@@ -1,6 +1,6 @@
 'use strict';
 const L=CounterLogic,$=id=>document.getElementById(id),KEY='counter.v1';
-const APP_VERSION='0.4.5';$('appVersion').textContent='v'+APP_VERSION;
+const APP_VERSION='0.4.6';$('appVersion').textContent='v'+APP_VERSION;
 let state=L.initial();try{state=L.normalize(JSON.parse(localStorage.getItem(KEY)))}catch{}
 const themeMedia=window.matchMedia('(prefers-color-scheme: light)');
 let themePreference='system';try{const saved=localStorage.getItem('counter.theme');if(['dark','light','system'].includes(saved))themePreference=saved}catch{}
@@ -118,16 +118,49 @@ function editPlayer(id){
 function rememberName(name){state.names=L.cleanNames([name,...state.names])}
 function addPlayer(name){if(state.players.length>=12)return;const used=new Set(state.players.map(x=>x.color));let color=L.palette.findIndex((_,i)=>!used.has(i));state.players.push({id:globalThis.crypto.randomUUID?.()||String(Date.now())+Math.random(),name:name.trim(),score:0,color:Math.max(color,0)});rememberName(name)}
 function newLineup(){
-const picked=new Set();let name;
+const picked=new Map(),key=n=>n.toLocaleLowerCase('cs'),normalize=n=>n.trim().slice(0,40);
+const candidates=new Map(L.cleanNames([...state.names,...state.players.map(p=>p.name)]).map(n=>[key(n),n]));
+const originalKeys=new Set(candidates.keys());let name,chips,count,error;
+function refresh(){
+ chips.replaceChildren();
+ if(!candidates.size)para(chips,'Zatím žádná uložená jména.');
+ for(const [id,item] of candidates){
+  const selected=picked.has(id);
+  const btn=button(item+(selected?' ×':''),selected?'Odebrat '+item+' ze sestavy':'Vybrat '+item,()=>{
+   error.textContent='';
+   if(picked.has(id)){picked.delete(id);if(!originalKeys.has(id))candidates.delete(id)}
+   else if(picked.size<12)picked.set(id,item);
+   else{error.textContent='Maximálně 12 hráčů.';return}
+   refresh();
+  },'nameChip');
+  btn.setAttribute('aria-pressed',String(selected));chips.append(btn)
+ }
+ count.textContent='Vybráno '+picked.size+' / 12 hráčů';
+}
+function stageTyped(){
+ const typed=normalize(name.value);if(!typed)return false;const id=key(typed);
+ if(picked.has(id)){error.textContent='Toto jméno už je v sestavě.';name.value='';name.focus();return false}
+ if(picked.size>=12){error.textContent='Maximálně 12 hráčů.';name.focus();return false}
+ const item=candidates.get(id)||typed;candidates.set(id,item);picked.set(id,item);
+ name.value='';error.textContent='';refresh();name.focus();return true
+}
 open('Nová sestava',b=>{
-para(b,'Vyber jména pro novou partii. Původní skóre a průběh se vynulují; uložená jména zůstanou.');
-const chips=document.createElement('div');chips.className='nameChips';
-const candidates=L.cleanNames([...state.names,...state.players.map(p=>p.name)]);
-if(!candidates.length)para(chips,'Zatím žádná uložená jména.');
-for(const item of candidates){const btn=button(item,'Vybrat '+item,()=>{if(picked.has(item)){picked.delete(item);btn.setAttribute('aria-pressed','false')}else if(picked.size<12){picked.add(item);btn.setAttribute('aria-pressed','true')}else toast('Maximálně 12 hráčů')},'nameChip');btn.setAttribute('aria-pressed','false');chips.append(btn)}
-b.append(chips);name=field(b,'Případně nové jméno','');name.required=false;
-},()=>{const list=[...picked];if(name.value.trim())list.push(name.value.trim());const distinct=[...new Map(list.map(n=>[n.toLocaleLowerCase('cs'),n])).values()];if(!distinct.length)throw Error('Vyber nebo napiš alespoň jedno jméno.');if(distinct.length>12)throw Error('Maximálně 12 hráčů.');
-usage.event('newGame');state.players=[];state.history=[];state.roundProgress=L.initial().roundProgress;for(const n of distinct)addPlayer(n);page=0;historyLimit=40;save();tab('score');toast('Nová partie připravena')},'Začít novou hru')
+ para(b,'Vyber uložená jména nebo postupně přidej nová. Původní skóre a průběh se vynulují až po zahájení nové hry.');
+ count=textNode('p','','lineup-count');count.setAttribute('aria-live','polite');b.append(count);
+ chips=document.createElement('div');chips.className='nameChips';b.append(chips);
+ const row=document.createElement('div');row.className='lineup-add-row';
+ name=field(row,'Nové jméno','');name.required=false;name.maxLength=40;name.autocomplete='off';name.placeholder='Jméno hráče';
+ row.append(button('＋ Přidat','Přidat jméno do sestavy',stageTyped,'secondary'));b.append(row);
+ error=textNode('p','','lineup-error');error.setAttribute('role','alert');b.append(error);
+ name.addEventListener('input',()=>{error.textContent=''});
+ name.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();stageTyped()}});
+ refresh();
+},()=>{
+ const typed=normalize(name.value);const id=key(typed);
+ if(typed&&!picked.has(id)){if(picked.size>=12){error.textContent='Maximálně 12 hráčů.';throw Error('Maximálně 12 hráčů.')}picked.set(id,candidates.get(id)||typed)}
+ const distinct=[...picked.values()];if(!distinct.length){error.textContent='Vyber nebo napiš alespoň jedno jméno.';throw Error('Vyber nebo napiš alespoň jedno jméno.')}
+ usage.event('newGame');state.players=[];state.history=[];state.roundProgress=L.initial().roundProgress;for(const n of distinct)addPlayer(n);page=0;historyLimit=40;save();tab('score');toast('Nová partie připravena')
+},'Začít novou hru')
 }
 function manageNames(){open('Uložená jména',b=>{para(b,'Odstranění jména z historie nemění hráče v aktuální partii.');const list=document.createElement('div');list.className='savedNames';function populate(){list.replaceChildren();if(!state.names.length)para(list,'Zatím žádná uložená jména.');for(const name of state.names){const row=document.createElement('div');row.className='savedNameRow';const label=document.createElement('span');label.textContent=name;row.append(label,button('Smazat','Smazat uložené jméno '+name,()=>{state.names=state.names.filter(x=>x!==name);save();populate()},'danger'));list.append(row)}}populate();b.append(list)},()=>{},'Hotovo')}
 function showAddPlayers(){if(state.players.length>=12)return;let name;const selected=new Set();let chips;let index=1;while(state.players.some(p=>p.name==='Hráč '+index))index++;const defaultName='Hráč '+index;

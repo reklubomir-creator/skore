@@ -91,7 +91,7 @@ assert(support.includes('target="_blank"'));assert(support.includes('rel="noopen
 assert(support.includes('aria-label="Podpořit provoz aplikace"'));
 assert(html.match(/<header>[\s\S]*id="supportHeart"[\s\S]*<\/header>/));
 assert(!support.includes('onclick'));
-console.log('Optional support opens a separate tab without changing game state.');
+console.log('Support fallback link opens a separate tab without changing game state.');
 
 // The two orientations use one guarded confirmation; Cancel is non-mutating.
 const appCode=fs.readFileSync(__dirname+'/app.js','utf8');
@@ -115,3 +115,8 @@ ctx.dialog.close();assert.equal(existing.players[0].score,37);assert.equal(exist
 ctx.confirmReset(true);stagedOption.handler();assert.equal(newLineups,1);assert.equal(existing.players[1].score,2.5);assert.equal(resets,0);
 ctx.confirmReset(true);staged.action();assert.equal(existing.players[0].score,0);assert.equal(existing.players[1].score,0);assert.equal(existing.players[0].name,'Test A');assert.equal(existing.players[1].customColor,'#123456');assert.equal(existing.history.length,0);assert.equal(existing.roundProgress.number,1);assert.equal(resets,1);assert.equal(saves,1);assert.equal(rendered,1);
 console.log('Fullscreen new game is confirmation-gated, preserves current player names/colors, and can open the existing lineup picker.');
+
+// The heart uses the same direct link as fallback; JS opens a local dialog only after a click.
+assert(html.includes('<script src="support-dialog.js?v='+release+'" defer></script>'));
+require('./support-dialog.test.cjs');
+require('./lineup.test.cjs');

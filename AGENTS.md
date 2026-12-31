@@ -4,4 +4,6 @@ Static web app for board-game scores and finger-based random selection. The GitH
 
 Test every update with node --check app.js && node test.cjs && node wake.test.cjs. Use relative asset URLs to work on project Pages and custom domain. Update version in README for meaningful changes and verify deployment. Keep existing custom DNS and CNAME intact after setup.
 
-Dobrovolná podpora používá pouze odkaz na https://lubarek.cz/podpora.html?app=score; nepřidávej platební údaje do aplikace ani další analytické události.
+Dobrovolná podpora používá lokální support-dialog.js pro dialog a centrální veřejný soubor https://lubarek.cz/support-data.json načítaný výhradně po kliknutí. Zachovej odkaz https://lubarek.cz/podpora.html?app=score jako zálohu. Nevkládej platební údaje do aplikace ani nepřidávej analytické události.
+
+Nová sestava je do potvrzení pouze lokální návrh: výběr uložených i opakované přidávání nových jmen, limit 12, bez změny aktuální hry nebo uložených jmen při zrušení.
