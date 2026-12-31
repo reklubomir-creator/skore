@@ -234,3 +234,25 @@ body.focus.focus-history #focusLabel{display:block!important}
  body.focus.focus-history #focusLabel{display:block}
  body.focus.focus-history #focusTools{flex-direction:row;margin:0;gap:6px}
 }
+
+/* v0.4.2: score adjustments are explicit one-tap actions. */
+.custom-score-close{display:none}
+dialog.custom-score-dialog #modalTitle{padding-right:44px;overflow-wrap:anywhere}
+dialog.custom-score-dialog .custom-score-close{display:grid;place-items:center;position:absolute;top:10px;right:10px;width:40px;height:40px;font-size:20px;line-height:1;z-index:1}
+dialog.custom-score-dialog .modalActions{display:none!important}
+dialog.custom-score-dialog .custom-score-field{display:grid;grid-template-columns:minmax(0,1fr) 48px;gap:7px;align-items:end}
+dialog.custom-score-dialog .custom-score-field input{grid-column:1;min-width:0;width:100%}
+dialog.custom-score-dialog .custom-score-sign{grid-column:2;min-width:0;min-height:44px;padding:8px;font-size:20px;align-self:stretch}
+.custom-score-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}
+.custom-score-actions button{white-space:normal;padding:11px 6px;min-height:44px}
+.custom-score-set{grid-column:1/-1}
+.custom-score-error:empty{display:none}
+.custom-score-error{color:#ffb5bd;font-size:13px;font-weight:650}
+:root[data-theme=light] .custom-score-error{color:#962b45}
+
+/* Larger scoring markings on tablet and desktop, proportional to each card. */
+@media (min-width:740px) and (min-height:500px), (min-width:1024px){
+ .board .card-controls button{font-size:clamp(16px,min(2.4vw,calc(var(--row-size,200px)*.105)),26px);min-height:clamp(34px,calc(var(--row-size,200px)*.15),58px)}
+ .board.compact .card-controls button{font-size:clamp(15px,min(2.4vw,calc(var(--row-size,200px)*.105)),26px);min-height:clamp(28px,calc(var(--row-size,200px)*.15),58px)}
+ .board .score-hit{font-size:clamp(16px,min(2.6vw,calc(var(--row-size,200px)*.12)),30px);opacity:.85}
+}

@@ -1,6 +1,6 @@
 'use strict';
 const L=CounterLogic,$=id=>document.getElementById(id),KEY='counter.v1';
-const APP_VERSION='0.4.1';$('appVersion').textContent='v'+APP_VERSION;
+const APP_VERSION='0.4.2';$('appVersion').textContent='v'+APP_VERSION;
 let state=L.initial();try{state=L.normalize(JSON.parse(localStorage.getItem(KEY)))}catch{}
 const themeMedia=window.matchMedia('(prefers-color-scheme: light)');
 let themePreference='system';try{const saved=localStorage.getItem('counter.theme');if(['dark','light','system'].includes(saved))themePreference=saved}catch{}
@@ -55,11 +55,37 @@ board.append(card)}
 const ro=new ResizeObserver(()=>{if(activeTab==='score'){const r=board.getBoundingClientRect(),key=[Math.round(r.width),Math.round(r.height),focusMode].join('/');if(key!==layoutKey)render()}});ro.observe(board);
 function change(id,value,mode='delta'){const p=state.players.find(p=>p.id===id);if(!p)return;try{const next=L.applyScore(p.score,value,mode);const ids=state.players.map(x=>x.id),roundBefore=L.cleanRound(state.roundProgress,ids),roundAfter=L.advanceRound(roundBefore,id,ids);if(next===p.score&&L.sameRound(roundBefore,roundAfter))return;state.roundProgress=roundAfter;state.history.push({id,before:p.score,after:next,at:Date.now(),roundBefore,roundAfter,round:roundBefore.carry===id&&ids.length>1?Math.max(1,roundBefore.number-1):roundBefore.number});state.history=state.history.slice(-10000);p.score=next;usage.event('score');save();render();const card=Array.from(board.children).find(el=>el.dataset.id===id);card?.classList.add('flash')}catch(e){toast(e.message)}}
 function undo(){const entry=state.history.pop();if(!entry)return;const p=state.players.find(p=>p.id===entry.id);if(p)p.score=entry.before;if(entry.roundBefore&&L.sameRound(state.roundProgress,entry.roundAfter))state.roundProgress=L.cleanRound(entry.roundBefore,state.players.map(p=>p.id));save();render();if(activeTab==='history')renderHistory();toast('Poslední změna vrácena')}
-function open(title,build,action,label='Uložit'){$('cancel').textContent='Zrušit';$('cancel').onclick=()=>dialog.close();dialog.classList.remove('add-players-dialog');$('modalTitle').textContent=title;$('modalBody').replaceChildren();build($('modalBody'));$('confirm').textContent=label;onSubmit=action;dialog.showModal()}
-form.onsubmit=e=>{e.preventDefault();try{onSubmit?.();dialog.close()}catch(err){toast(err.message)}};$('cancel').onclick=()=>dialog.close();
+function open(title,build,action,label='Uložit'){$('cancel').textContent='Zrušit';$('cancel').onclick=()=>dialog.close();dialog.classList.remove('add-players-dialog','custom-score-dialog');$('modalTitle').textContent=title;$('modalBody').replaceChildren();build($('modalBody'));$('confirm').textContent=label;onSubmit=action;dialog.showModal()}
+form.onsubmit=e=>{e.preventDefault();if(dialog.classList.contains('custom-score-dialog'))return;try{onSubmit?.();dialog.close()}catch(err){toast(err.message)}};$('cancel').onclick=()=>dialog.close();$('customScoreClose').onclick=()=>dialog.close();
 function field(parent,title,value,type='text'){const label=document.createElement('label');label.textContent=title;const inp=document.createElement('input');inp.type=type;inp.value=value;inp.required=true;if(type==='number'){inp.step='1';inp.inputMode='numeric';inp.min='-999999999';inp.max='999999999'}else inp.maxLength=60;label.append(inp);parent.append(label);return inp}
 function para(parent,text){const p=document.createElement('p');p.textContent=text;parent.append(p)}
-function custom(id){const p=state.players.find(p=>p.id===id);let value,mode='delta';open('Vlastní skóre · '+p.name,body=>{para(body,'Aktuální skóre: '+p.score);value=field(body,'Kolik bodů přičíst nebo odečíst?','', 'number');const row=document.createElement('div');row.className='rowBtns';for(const [m,t] of [['delta','Změnit o'],['set','Nastavit na']]){const b=button(t,t,()=>{mode=m;row.querySelectorAll('button').forEach(x=>x.className='secondary');b.className='primary';value.parentElement.firstChild.textContent=m==='delta'?'Kolik bodů přičíst nebo odečíst?':'Nové skóre'});b.className=m===mode?'primary':'secondary';row.append(b)}body.append(row);const sign=button('± Změnit znaménko','Změnit znaménko čísla',()=>{if(value.value.trim()!=='')value.value=String(-Number(value.value))},'secondary');sign.style.marginTop='8px';body.append(sign)},()=>{if(value.value.trim()==='')throw Error('Zadej číslo.');const v=Number(value.value);L.applyScore(p.score,v,mode);change(id,v,mode)},'Potvrdit');value.focus()}
+function custom(id){
+ const p=state.players.find(p=>p.id===id);if(!p)return;
+ let value,error;
+ function apply(action){
+  if(!dialog.open)return;
+  try{
+   if(value.value.trim()===''||!value.validity.valid)throw Error('Zadej celé číslo v povoleném rozsahu.');
+   const v=Number(value.value),amount=action==='set'?v:action==='add'?Math.abs(v):-Math.abs(v),mode=action==='set'?'set':'delta';
+   L.applyScore(p.score,amount,mode);
+   change(id,amount,mode);
+   dialog.close();
+  }catch(err){error.textContent=err.message;value.focus()}
+ }
+ open('Vlastní skóre · '+p.name,body=>{
+  para(body,'Aktuální skóre: '+p.score);
+  value=field(body,'Body nebo nové skóre','','number');
+  const label=value.parentElement;label.classList.add('custom-score-field');
+  const sign=button('±','Změnit znaménko pro nastavení skóre',()=>{if(value.value.trim()!=='')value.value=String(-Number(value.value));error.textContent=''},'secondary custom-score-sign');
+  label.append(sign);
+  error=textNode('p','','custom-score-error');error.setAttribute('role','alert');body.append(error);
+  value.addEventListener('input',()=>{error.textContent=''});
+  const row=document.createElement('div');row.className='custom-score-actions';
+  row.append(button('＋ Přičíst','Přičíst body',()=>apply('add'),'primary'),button('− Odečíst','Odečíst body',()=>apply('subtract'),'secondary'),button('Nastavit na','Nastavit skóre na zadanou hodnotu',()=>apply('set'),'secondary custom-score-set'));
+  body.append(row);
+ },null);
+ dialog.classList.add('custom-score-dialog');value.focus();
+}
 function removePlayer(id,fromManager=false){
 const p=state.players.find(x=>x.id===id);if(!p)return;
 const apply=()=>{state=L.removePlayers(state,[id]);save();render();if(fromManager)queueMicrotask(managePlayers)};

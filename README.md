@@ -1,4 +1,4 @@
-# Counter 0.4.1
+# Counter 0.4.2
 
 Mobilní počítadlo skóre pro stolní hry, 1–12 hráčů, −1 vlevo a +1 vpravo na kartě, rychlé úpravy dole, vlastní přírůstek nebo nastavení skóre, zpět a vynulování. Losování využívá více souběžných touch pointerů; 3 sekundy po poslední změně sestavy rovnoměrně vybere prst pomocí crypto.getRandomValues. Po zvednutí zůstane vítěz označený. Hráči a partie se ukládají pouze na aktuálním zařízení. Volitelná anonymní statistika používání má izolovaný backend.
 
@@ -50,3 +50,7 @@ Měření využití: soukromá datová sada Analytics Engine `counter_usage`, sc
 0.4.0: stabilní vydání stávající funkční verze, beze změny dat, nastavení a statistik.
 
 0.4.1: ikona grafu ve spodní (na šířku pravé) liště umožňuje otevřít vývoj skóre, pořadí a historii bez ukončení celé obrazovky. Tlačítko Zpět na skóre vrátí stejnou partii a stránku hráčů, nezhasínání zůstává zapnuté.
+
+0.4.2: dialog vlastního skóre má okamžité akce Přičíst, Odečíst a Nastavit na. Přičtení a odečtení používají velikost čísla, nastavení respektuje znaménko. Křížek zavírá bez změny, neplatný vstup ponechá dialog otevřený.
+
+Na tabletu a PC se podle velikosti karet zvětšují nápisy ±1 a rychlé bodovací volby ±5/10/20 i jejich ovládací plochy; telefonní rozložení se nemění.
