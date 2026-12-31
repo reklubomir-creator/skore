@@ -1,6 +1,6 @@
 const assert=require('node:assert/strict');const L=require('./logic.js');
 for(const val of [-1,5,10,-5,-10,1,123,-234])assert.equal(L.applyScore(100,val),100+val);
-assert.equal(L.applyScore(100,-12,'set'),-12);assert.throws(()=>L.applyScore(0,1.1));assert.throws(()=>L.applyScore(999999999,1));assert.equal(L.normalize(null).players.length,2);
+assert.equal(L.applyScore(100,-12,'set'),-12);assert.equal(L.applyScore(0,1.1),1.1);assert.throws(()=>L.applyScore(999999999,1));assert.equal(L.normalize(null).players.length,2);
 let s=L.initial();s.players[0].score=42;assert.equal(L.normalize(JSON.parse(JSON.stringify(s))).players[0].score,42);
 for(let n=2;n<=12;n++){for(let t=0;t<n;t++)assert.equal(L.randomIndex(n,()=>t),t)}let samples=[4294967295,2];assert.equal(L.randomIndex(3,()=>samples.shift()),2);
 console.log('Score increments, negative/custom, persistence schema and unbiased draw all passed.');
@@ -63,3 +63,23 @@ assert(html.includes('id="appVersion">v'+release+'</span>'));
 for(const asset of ['style.css','app.js','logic.js','wake.js'])assert(html.includes(asset+'?v='+release));
 assert(fs.readFileSync(__dirname+'/README.md','utf8').startsWith('# Counter '+release));
 console.log('Visible release version and cache-busted assets match.');
+
+// Decimal score values preserve the same local storage schema, round and history.
+assert.equal(L.parseScore('2,5'),2.5);
+assert.equal(L.parseScore('2.5'),2.5);
+assert.equal(L.parseScore('−1,25'),-1.25);
+assert.equal(L.parseScore(',25'),0.25);
+for(const value of ['','1,2.3','1e3','1,0000001','1000000000','abc'])assert.throws(()=>L.parseScore(value));
+assert.equal(L.applyScore(0.1,0.2),0.3);
+assert.equal(L.applyScore(0.3,-0.2),0.1);
+assert.equal(L.applyScore(92,2.5),94.5);
+assert.equal(L.applyScore(94.5,-2.5),92);
+assert.equal(L.applyScore(92,-2.5,'set'),-2.5);
+assert.equal(L.applyScore(999999998.9,0.1),999999999);
+assert.throws(()=>L.applyScore(999999999,0.000001));
+assert.equal(L.scoreDifference(0.3,0.1),0.2);
+assert.equal(L.formatScore(-2.5),'-2,5');
+const fractional=L.initial();fractional.players[0].score=2.5;fractional.history=[{id:'p1',before:0,after:2.5}];
+const restored=L.normalize(JSON.parse(JSON.stringify(fractional)));assert.equal(restored.players[0].score,2.5);assert.equal(restored.history[0].after,2.5);
+const decimalSeries=L.buildSeries([{id:'a',score:0.25}],[{id:'a',before:0,after:0.25}]);const decimalRange=L.rangeFor(decimalSeries);assert(decimalRange.max>=0.25&&decimalRange.step<1);
+console.log('Decimal input, exact sums, Czech display, preserved history and chart range passed.');

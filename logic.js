@@ -24,8 +24,26 @@ function createCardGesture(onHold,schedule=setTimeout,cancel=clearTimeout){
   clickAllowed(){return !suppressed}
  };
 }
-function validNumber(x){return typeof x==='number'&&Number.isSafeInteger(x)&&Math.abs(x)<=maxScore}
-function applyScore(current,value,mode='delta'){if(!validNumber(current)||!validNumber(value))throw Error('Zadej celé číslo.');const next=mode==='set'?value:current+value;if(!validNumber(next))throw Error('Příliš velká hodnota.');return next}
+// Six decimal places retain exact integer arithmetic after scaling, even at maxScore.
+const scoreScale=1000000;
+function scoreUnits(x){return Math.round(x*scoreScale)}
+function scoreFromUnits(units){return units===0?0:units/scoreScale}
+function validNumber(x){return typeof x==='number'&&Number.isFinite(x)&&Math.abs(x)<=maxScore&&scoreFromUnits(scoreUnits(x))===x}
+function parseScore(input){
+ const text=String(input).trim();
+ if(!/^[+\-−]?(?:\d+(?:[,.]\d{0,6})?|[,.]\d{1,6})$/.test(text))throw Error('Zadej číslo, nejvýše se šesti desetinnými místy.');
+ const value=Number(text.replace('−','-').replace(',','.'));
+ if(!validNumber(value))throw Error('Příliš velká hodnota.');
+ return scoreFromUnits(scoreUnits(value));
+}
+function formatScore(value){return String(scoreFromUnits(scoreUnits(value))).replace('.',',')}
+function scoreDifference(after,before){return scoreFromUnits(scoreUnits(after)-scoreUnits(before))}
+function applyScore(current,value,mode='delta'){
+ if(!validNumber(current)||!validNumber(value))throw Error('Zadej platné číslo.');
+ const units=mode==='set'?scoreUnits(value):scoreUnits(current)+scoreUnits(value);
+ if(Math.abs(units)>maxScore*scoreScale)throw Error('Příliš velká hodnota.');
+ return scoreFromUnits(units);
+}
 function randomIndex(length,random=()=>globalThis.crypto.getRandomValues(new Uint32Array(1))[0]){if(!Number.isInteger(length)||length<1)throw Error('Chybí hráči.');const limit=4294967296-(4294967296%length);let n;do{n=random()}while(n>=limit);return n%length}
 function initial(){return {roundProgress:{number:1,seen:[],carry:null},title:'Počítadlo skóre',players:[{id:'p1',name:'Hráč 1',score:0,color:0},{id:'p2',name:'Hráč 2',score:0,color:1}],history:[],names:[]}}
 function cleanNames(items){const seen=new Set();return (Array.isArray(items)?items:[]).filter(n=>typeof n==='string').map(n=>n.trim().slice(0,40)).filter(n=>n&&!/^Hráč \d+$/i.test(n)&&!seen.has(n.toLocaleLowerCase('cs'))&&seen.add(n.toLocaleLowerCase('cs'))).slice(0,100)}
@@ -73,12 +91,12 @@ history.forEach((event,i)=>{const t=byID.get(event.id);if(!t)return;const x=i+1;
 for(const t of byID.values()){const last=t.points.at(-1);t.points.push([history.length,last[1]])}
 return [...byID.values()];
 }
-function rangeFor(series){let min=0,max=0;for(const s of series)for(const p of s.points){min=Math.min(min,p[1]);max=Math.max(max,p[1])}if(min===max)max=min+1;let raw=(max-min)/4;let power=10**Math.floor(Math.log10(raw));let ratio=raw/power;let step=Math.max(1,(ratio<=1?1:ratio<=2?2:ratio<=5?5:10)*power);return {min:Math.floor(min/step)*step,max:Math.ceil(max/step)*step,step}}
+function rangeFor(series){let min=0,max=0;for(const s of series)for(const p of s.points){min=Math.min(min,p[1]);max=Math.max(max,p[1])}if(min===max)max=min+1;let raw=(max-min)/4;let power=10**Math.floor(Math.log10(raw));let ratio=raw/power;let step=Math.max(1/scoreScale,(ratio<=1?1:ratio<=2?2:ratio<=5?5:10)*power);return {min:Math.floor(min/step)*step,max:Math.ceil(max/step)*step,step}}
 function focusViewport(innerHeight,visualHeight,screenHeight,scale=1){
  const height=Math.floor(Math.min(innerHeight>0?innerHeight:Infinity,visualHeight>0?visualHeight:Infinity));
  if(!Number.isFinite(height)||height<120)return null;
  const gap=scale>1.01?0:Math.max(0,(screenHeight>0?screenHeight:height)-height);
  return {height,nativeGap:gap>=40?Math.min(20,gap):0};
 }
-const api={focusViewport,palette,quickScores,validColor,playerColors,cardDelta,createCardGesture,applyScore,randomIndex,initial,normalize,removePlayers,cleanRound,advanceRound,setRound,setRoundNumber,sameRound,layout,rowLayout,cleanNames,buildSeries,rangeFor};if(typeof module!=='undefined')module.exports=api;else root.CounterLogic=api
+const api={focusViewport,palette,quickScores,validColor,playerColors,cardDelta,createCardGesture,applyScore,parseScore,formatScore,scoreDifference,randomIndex,initial,normalize,removePlayers,cleanRound,advanceRound,setRound,setRoundNumber,sameRound,layout,rowLayout,cleanNames,buildSeries,rangeFor};if(typeof module!=='undefined')module.exports=api;else root.CounterLogic=api
 })(typeof window==='undefined'?globalThis:window);
