@@ -292,3 +292,5 @@ header .brand{min-width:0}header .brand>.logo{flex:none}header .brand>div{min-wi
 
 .lineup-group-save summary{cursor:pointer;color:var(--gold);font-size:15px;font-weight:750;padding:10px 0;overflow-wrap:anywhere}
 :root[data-theme=light] .lineup-group-save summary{color:#76551b}
+
+#gameTitle,#playerCount{overflow-wrap:anywhere;word-break:normal}

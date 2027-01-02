@@ -12,7 +12,7 @@ class El{
 }
 const old={players:[{id:'p1',name:'Eva',score:40,color:1},{id:'p2',name:'Adam',score:-2,color:2}],names:['Eva','Adam','Petr'],history:[{id:'p1',before:0,after:40}],roundProgress:L.setRoundNumber(3)};
 const state=JSON.parse(JSON.stringify(old));let body,confirm,saved=0,events=0;
-const ctx=vm.createContext({L,state,page:3,historyLimit:100,document:{createElement:t=>new El(t)},open:(title,build,action)=>{body=new El('body');confirm=action;build(body)},textNode:(tag,text,cls)=>Object.assign(new El(tag,text),{className:cls}),para:(p,t)=>p.append(new El('p',t)),field:(p,t,v)=>{const n=new El('input');n.value=v;p.append(n);return n},button:(t,label,click,cls)=>Object.assign(new El('button',t),{label,click,className:cls}),usage:{event:()=>events++},addPlayer:n=>{state.players.push({name:n,score:0});state.names=L.cleanNames([n,...state.names])},save:()=>saved++,tab:()=>{},toast:()=>{}});
+const ctx=vm.createContext({L,state,page:3,historyLimit:100,document:{createElement:t=>new El(t)},open:(title,build,action)=>{body=new El('body');confirm=action;build(body)},textNode:(tag,text,cls)=>Object.assign(new El(tag,text),{className:cls}),para:(p,t)=>p.append(new El('p',t)),field:(p,t,v)=>{const n=new El('input');n.value=v;p.append(n);return n},button:(t,label,click,cls)=>Object.assign(new El('button',t),{label,click,className:cls}),usage:{event:()=>events++},addPlayer:n=>{state.players.push({name:n,score:0});state.names=L.cleanNames([n,...state.names])},save:()=>saved++,render:()=>{},tab:()=>{},toast:()=>{}});
 vm.runInContext(code,ctx);
 const find=(e,p)=>p(e)?e:e.children.map(c=>find(c,p)).find(Boolean);
 const getInput=()=>find(body,e=>e.tag==='input');
@@ -55,3 +55,15 @@ assert.throws(()=>L.saveGroup([{id:'a',name:'Sestava',players:[{name:'Eva',color
 assert.deepEqual(L.groupPlayers([{name:'Eva',color:2,score:999},{name:'eva'},{name:'Petr'}]),[{name:'Eva',color:2},{name:'Petr',color:0}]);
 assert.deepEqual(L.normalize({...L.initial(),groups:null}).groups,[]);
 console.log('Saved favorites: create, local persistence, select, draft cancel, edit, color preservation, reset, confirmed delete and duplicate name passed.');
+
+const legacyGroup={id:'w',name:'Středeční deskohraní',players:[{name:'Eva',color:5,customColor:'#123456'},{name:'Jana',color:0}]};
+const legacy={...L.initial(),players:legacyGroup.players.map((p,i)=>({...p,id:'a'+i,score:42})),groups:[legacyGroup]};
+assert.deepEqual(L.scoreHeading(legacy),{title:'Středeční deskohraní',subtitle:'',focus:'Středeční deskohraní'});
+assert.equal(L.scoreHeading({...legacy,title:'Duna'}).subtitle,'Středeční deskohraní');
+assert.equal(L.scoreHeading({...legacy,groups:[legacyGroup,{...legacyGroup,id:'x',name:'Jiná'}]}).title,'Počítadlo skóre');
+assert.equal(L.scoreHeading({...legacy,activeGroupId:'w',players:[legacy.players[0]]}).title,'Středeční deskohraní');
+assert.equal(L.normalize({...legacy,activeGroupId:'w'}).activeGroupId,'w');
+assert.equal(L.normalize({...legacy,activeGroupId:'missing'}).activeGroupId,null);
+assert.equal(L.scoreHeading({...legacy,players:[]}).title,'Počítadlo skóre');
+assert.equal(L.scoreHeading({...legacy,groups:[]}).title,'Počítadlo skóre');
+console.log('Active roster title, custom game title, legacy migration and deleted groups passed.');

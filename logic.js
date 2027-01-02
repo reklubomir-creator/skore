@@ -45,7 +45,7 @@ function applyScore(current,value,mode='delta'){
  return scoreFromUnits(units);
 }
 function randomIndex(length,random=()=>globalThis.crypto.getRandomValues(new Uint32Array(1))[0]){if(!Number.isInteger(length)||length<1)throw Error('Chybí hráči.');const limit=4294967296-(4294967296%length);let n;do{n=random()}while(n>=limit);return n%length}
-function initial(){return {roundProgress:{number:1,seen:[],carry:null},title:'Počítadlo skóre',players:[{id:'p1',name:'Hráč 1',score:0,color:0},{id:'p2',name:'Hráč 2',score:0,color:1}],history:[],names:[],groups:[]}}
+function initial(){return {roundProgress:{number:1,seen:[],carry:null},title:'Počítadlo skóre',players:[{id:'p1',name:'Hráč 1',score:0,color:0},{id:'p2',name:'Hráč 2',score:0,color:1}],history:[],names:[],groups:[],activeGroupId:null}}
 function cleanNames(items){const seen=new Set();return (Array.isArray(items)?items:[]).filter(n=>typeof n==='string').map(n=>n.trim().slice(0,40)).filter(n=>n&&!/^Hráč \d+$/i.test(n)&&!seen.has(n.toLocaleLowerCase('cs'))&&seen.add(n.toLocaleLowerCase('cs'))).slice(0,100)}
 // Saved rosters contain only names and colors, never scores or game history.
 function groupPlayers(items){
@@ -77,7 +77,22 @@ function saveGroup(groups,id,name,players){
  if(typeof id!=='string'||!id||id.length>100)throw Error('Neplatná sestava.');
  const group={id,name:label,players:roster};if(index>=0)current[index]=group;else current.push(group);return current;
 }
-function normalize(s){if(!s||!Array.isArray(s.players)||s.players.length>12)return initial();const seen=new Set();if(s.players.some(p=>!p||typeof p.id!=='string'||seen.has(p.id)||!seen.add(p.id)||typeof p.name!=='string'||!validNumber(p.score)||!Number.isInteger(p.color)||!palette[p.color]))return initial();return {roundProgress:cleanRound(s.roundProgress,[...seen]),title:typeof s.title==='string'&&s.title.trim()?s.title.slice(0,60):'Počítadlo skóre',players:s.players.map(p=>({id:p.id,name:p.name.slice(0,40),score:p.score,color:p.color,...(validColor(p.customColor)?{customColor:p.customColor.toLowerCase()}: {})})),history:Array.isArray(s.history)?s.history.filter(h=>h&&typeof h.id==='string'&&seen.has(h.id)&&validNumber(h.before)&&validNumber(h.after)).slice(-10000).map(h=>({id:h.id,before:h.before,after:h.after,at:Number.isSafeInteger(h.at)&&h.at>0?h.at:null,...(h.roundBefore&&h.roundAfter?{roundBefore:cleanRound(h.roundBefore,[...seen]),roundAfter:cleanRound(h.roundAfter,[...seen]),round:Number.isInteger(h.round)&&h.round>=1?h.round:1}:{})})):[],names:cleanNames(Array.isArray(s.names)?s.names:s.players.map(p=>p.name)),groups:cleanGroups(s.groups)}}
+function sameGroupPlayers(a,b){
+ return JSON.stringify(groupPlayers(a))===JSON.stringify(groupPlayers(b));
+}
+function activeGroup(s){
+ if(!s?.players?.length)return null;
+ const groups=cleanGroups(s.groups);
+ const explicit=groups.find(g=>g.id===s.activeGroupId);if(explicit)return explicit;
+ // Migrate rosters saved under v0.4.7 without guessing between equally matching favorites.
+ const matches=groups.filter(g=>sameGroupPlayers(g.players,s.players));
+ return matches.length===1?matches[0]:null;
+}
+function scoreHeading(s){
+ const group=activeGroup(s),title=s.title||'Počítadlo skóre';
+ return {title:group&&title==='Počítadlo skóre'?group.name:title,subtitle:group&&title!=='Počítadlo skóre'?group.name:'',focus:group&&title!=='Počítadlo skóre'?title+' · '+group.name:group?.name||title};
+}
+function normalize(s){if(!s||!Array.isArray(s.players)||s.players.length>12)return initial();const seen=new Set();if(s.players.some(p=>!p||typeof p.id!=='string'||seen.has(p.id)||!seen.add(p.id)||typeof p.name!=='string'||!validNumber(p.score)||!Number.isInteger(p.color)||!palette[p.color]))return initial();return {roundProgress:cleanRound(s.roundProgress,[...seen]),title:typeof s.title==='string'&&s.title.trim()?s.title.slice(0,60):'Počítadlo skóre',players:s.players.map(p=>({id:p.id,name:p.name.slice(0,40),score:p.score,color:p.color,...(validColor(p.customColor)?{customColor:p.customColor.toLowerCase()}: {})})),history:Array.isArray(s.history)?s.history.filter(h=>h&&typeof h.id==='string'&&seen.has(h.id)&&validNumber(h.before)&&validNumber(h.after)).slice(-10000).map(h=>({id:h.id,before:h.before,after:h.after,at:Number.isSafeInteger(h.at)&&h.at>0?h.at:null,...(h.roundBefore&&h.roundAfter?{roundBefore:cleanRound(h.roundBefore,[...seen]),roundAfter:cleanRound(h.roundAfter,[...seen]),round:Number.isInteger(h.round)&&h.round>=1?h.round:1}:{})})):[],names:cleanNames(Array.isArray(s.names)?s.names:s.players.map(p=>p.name)),groups:cleanGroups(s.groups),activeGroupId:cleanGroups(s.groups).some(g=>g.id===s.activeGroupId)?s.activeGroupId:null}}
 function cleanRound(value,ids){
 const number=Number.isInteger(value?.number)&&value.number>=1&&value.number<=9999?value.number:1;
 return {number,seen:[...new Set(Array.isArray(value?.seen)?value.seen.filter(id=>ids.includes(id)):[])],carry:ids.includes(value?.carry)?value.carry:null};
@@ -93,7 +108,7 @@ function setRound(progress,delta){return setRoundNumber(Math.max(1,Math.min(9999
 function sameRound(a,b){return !!a&&!!b&&a.number===b.number&&a.carry===b.carry&&a.seen.length===b.seen.length&&a.seen.every(id=>b.seen.includes(id))}
 function removePlayers(state,removedIds){
 const removed=new Set(removedIds),players=state.players.filter(p=>!removed.has(p.id)),ids=players.map(p=>p.id);
-return {...state,players,history:state.history.filter(event=>!removed.has(event.id)),names:cleanNames([...state.names,...state.players.filter(p=>removed.has(p.id)).map(p=>p.name)]),roundProgress:players.length?cleanRound(state.roundProgress,ids):initial().roundProgress};
+return {...state,players,activeGroupId:players.length?state.activeGroupId:null,history:state.history.filter(event=>!removed.has(event.id)),names:cleanNames([...state.names,...state.players.filter(p=>removed.has(p.id)).map(p=>p.name)]),roundProgress:players.length?cleanRound(state.roundProgress,ids):initial().roundProgress};
 }
 function layout(n,width,height,focus=false,landscape=width>height*1.25){
 let cols=n===1?1:n===2?2:width>=850?4:width>=630?3:landscape&&width>=500?3:2;
@@ -128,5 +143,5 @@ function focusViewport(innerHeight,visualHeight,screenHeight,scale=1){
  const gap=scale>1.01?0:Math.max(0,(screenHeight>0?screenHeight:height)-height);
  return {height,nativeGap:gap>=40?Math.min(20,gap):0};
 }
-const api={focusViewport,palette,quickScores,validColor,playerColors,cardDelta,createCardGesture,applyScore,parseScore,formatScore,scoreDifference,randomIndex,initial,normalize,removePlayers,cleanRound,advanceRound,setRound,setRoundNumber,sameRound,layout,rowLayout,cleanNames,groupPlayers,cleanGroups,saveGroup,buildSeries,rangeFor};if(typeof module!=='undefined')module.exports=api;else root.CounterLogic=api
+const api={focusViewport,palette,quickScores,validColor,playerColors,cardDelta,createCardGesture,applyScore,parseScore,formatScore,scoreDifference,randomIndex,initial,normalize,removePlayers,cleanRound,advanceRound,setRound,setRoundNumber,sameRound,layout,rowLayout,cleanNames,groupPlayers,cleanGroups,saveGroup,sameGroupPlayers,activeGroup,scoreHeading,buildSeries,rangeFor};if(typeof module!=='undefined')module.exports=api;else root.CounterLogic=api
 })(typeof window==='undefined'?globalThis:window);

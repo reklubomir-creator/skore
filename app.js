@@ -1,6 +1,6 @@
 'use strict';
 const L=CounterLogic,$=id=>document.getElementById(id),KEY='counter.v1';
-const APP_VERSION='0.4.7';$('appVersion').textContent='v'+APP_VERSION;
+const APP_VERSION='0.4.8';$('appVersion').textContent='v'+APP_VERSION;
 let state=L.initial();try{state=L.normalize(JSON.parse(localStorage.getItem(KEY)))}catch{}
 const themeMedia=window.matchMedia('(prefers-color-scheme: light)');
 let themePreference='system';try{const saved=localStorage.getItem('counter.theme');if(['dark','light','system'].includes(saved))themePreference=saved}catch{}
@@ -24,7 +24,7 @@ for(const el of [$('normalRound'),$('focusRound')]){el.replaceChildren();const p
 function editRound(){let input;open('Nastavit číslo kola',b=>{input=field(b,'Kolo',String(state.roundProgress.number),'number');input.min='1';input.max='9999';if(state.players.length===1)para(b,'Při hře jednoho hráče se kolo posouvá ručně. Změny bodů číslo kola nemění.')},()=>{state.roundProgress=L.setRoundNumber(Number(input.value));save();render()},'Nastavit');input.select()}
 function moveRound(delta){state.roundProgress=L.setRound(state.roundProgress,delta);save();render()}
 function render(){
-const n=state.players.length;$('gameTitle').textContent=state.title;$('playerCount').textContent=n+(n===1?' hráč':n>=2&&n<=4?' hráči':' hráčů');$('focusScore').disabled=n===0;$('reset').disabled=$('focusNewGamePortrait').disabled=$('focusNewGameSide').disabled=n===0;$('namesDraw').disabled=n===0;$('undo').disabled=$('focusUndo').disabled=!state.history.length;
+const n=state.players.length,heading=L.scoreHeading(state);$('gameTitle').textContent=heading.title;$('gameTitle').title=heading.title;$('playerCount').textContent=n+(n===1?' hráč':n>=2&&n<=4?' hráči':' hráčů')+(heading.subtitle?' · '+heading.subtitle:'');if(activeTab==='score'){$('focusTitle').textContent=heading.focus;$('focusTitle').title=heading.focus;}$('focusScore').disabled=n===0;$('reset').disabled=$('focusNewGamePortrait').disabled=$('focusNewGameSide').disabled=n===0;$('namesDraw').disabled=n===0;$('undo').disabled=$('focusUndo').disabled=!state.history.length;
 if(activeTab!=='score')return;
 renderRound();
 const rect=board.getBoundingClientRect(),landscape=window.matchMedia('(orientation: landscape)').matches;if(!n){board.className='board empty-board';board.style.setProperty('--cols',1);board.style.setProperty('--rows',1);board.replaceChildren();const pane=document.createElement('div');pane.className='empty-board-content';pane.append(textNode('h2','Zatím žádní hráči'),textNode('p','Vyber uložená jména nebo zadej nová.'),button('＋ Přidat hráče','Přidat hráče',showAddPlayers,'primary'),button('Uložené sestavy','Otevřít uložené sestavy',()=>newLineup(),'secondary'));board.append(pane);$('normalPager').replaceChildren();$('focusPager').replaceChildren();layoutKey=[Math.round(rect.width),Math.round(rect.height),focusMode].join('/');return;}const l=L.layout(n,Math.max(rect.width,280),Math.max(rect.height,100),focusMode,landscape);const pages=Math.ceil(n/l.capacity);page=Math.max(0,Math.min(page,pages-1));
@@ -159,7 +159,7 @@ function options(selected=''){
 }
 function draft(){const typed=normalize(name.value),id=key(typed),all=[...picked.values()];if(typed&&!picked.has(id)){if(all.length>=12)throw Error('Maximálně 12 hráčů.');all.push({...currentColors.get(id),...(candidates.get(id)||{name:typed})})}return L.groupPlayers(all)}
 function storeGroup(update){
- try{const id=update?groupSelect.value:(globalThis.crypto?.randomUUID?.()||String(Date.now())+Math.random());if(!id)throw Error('Nejprve vyber uloženou sestavu.');const players=draft();const groups=L.saveGroup(state.groups,id,groupName.value,players);state.groups=groups;save();loadPlayers(players);options(id);groupName.value=groups.find(g=>g.id===id).name;toast(update?'Sestava upravena':'Sestava uložena')}
+ try{const id=update?groupSelect.value:(globalThis.crypto?.randomUUID?.()||String(Date.now())+Math.random());if(!id)throw Error('Nejprve vyber uloženou sestavu.');const players=draft();const groups=L.saveGroup(state.groups,id,groupName.value,players);state.groups=groups;if(L.sameGroupPlayers(players,state.players))state.activeGroupId=id;save();render();loadPlayers(players);options(id);groupName.value=groups.find(g=>g.id===id).name;toast(update?'Sestava upravena':'Sestava uložena')}
  catch(e){error.textContent=e.message;groupName.focus()}
 }
 open('Nová sestava',b=>{
@@ -181,11 +181,11 @@ open('Nová sestava',b=>{
  groupName.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();storeGroup(false)}});
  const actions=document.createElement('div');actions.className='rowBtns';updateGroup=button('Uložit změny','Uložit změny vybrané sestavy',()=>storeGroup(true),'secondary');
  actions.append(button('＋ Uložit novou','Uložit novou sestavu',()=>storeGroup(false),'secondary'),updateGroup);section.append(actions);
- deleteGroup=button('Smazat sestavu','Smazat vybranou sestavu',()=>{if(!groupSelect.value)return;if(!deleteArmed){deleteArmed=true;deleteGroup.textContent='Potvrdit smazání';return}state.groups=L.cleanGroups(state.groups).filter(g=>g.id!==groupSelect.value);save();options();groupName.value='';toast('Sestava smazána')},'danger');section.append(deleteGroup);para(section,'Sestavy zůstávají pouze v tomto zařízení. Uložení ani smazání nemění rozehranou hru.');b.append(section);
+ deleteGroup=button('Smazat sestavu','Smazat vybranou sestavu',()=>{if(!groupSelect.value)return;if(!deleteArmed){deleteArmed=true;deleteGroup.textContent='Potvrdit smazání';return}state.groups=L.cleanGroups(state.groups).filter(g=>g.id!==groupSelect.value);if(state.activeGroupId===groupSelect.value)state.activeGroupId=null;save();render();options();groupName.value='';toast('Sestava smazána')},'danger');section.append(deleteGroup);para(section,'Sestavy zůstávají pouze v tomto zařízení. Uložení ani smazání nemění rozehranou hru.');b.append(section);
  options();if(useCurrent)loadPlayers(state.players);else refresh();
 },()=>{
  let distinct;try{distinct=draft();if(!distinct.length)throw Error('Vyber nebo napiš alespoň jedno jméno.')}catch(e){error.textContent=e.message;throw e}
- usage.event('newGame');state.players=[];state.history=[];state.roundProgress=L.initial().roundProgress;for(const p of distinct){addPlayer(p.name);const created=state.players.at(-1);created.color=p.color;if(L.validColor(p.customColor))created.customColor=p.customColor}page=0;historyLimit=40;save();tab('score');toast('Nová partie připravena')
+ usage.event('newGame');state.activeGroupId=groupSelect.value||null;state.players=[];state.history=[];state.roundProgress=L.initial().roundProgress;for(const p of distinct){addPlayer(p.name);const created=state.players.at(-1);created.color=p.color;if(L.validColor(p.customColor))created.customColor=p.customColor}page=0;historyLimit=40;save();tab('score');toast('Nová partie připravena')
 },'Začít novou hru')
 }
 function manageNames(){open('Uložená jména',b=>{para(b,'Odstranění jména z historie nemění hráče v aktuální partii.');const list=document.createElement('div');list.className='savedNames';function populate(){list.replaceChildren();if(!state.names.length)para(list,'Zatím žádná uložená jména.');for(const name of state.names){const row=document.createElement('div');row.className='savedNameRow';const label=document.createElement('span');label.textContent=name;row.append(label,button('Smazat','Smazat uložené jméno '+name,()=>{state.names=state.names.filter(x=>x!==name);save();populate()},'danger'));list.append(row)}}populate();b.append(list)},()=>{},'Hotovo')}
@@ -271,7 +271,7 @@ const scoring=activeTab==='score',history=activeTab==='history',drawing=activeTa
 document.body.classList.toggle('focus',focusMode);
 document.body.classList.toggle('focus-draw',focusMode&&drawing);
 document.body.classList.toggle('focus-history',focusMode&&history);
-$('focusBar').hidden=!focusMode;$('focusTitle').textContent=scoring?state.title:history?'Vývoj skóre':'Rozlosování';$('focusVersion').textContent='v'+APP_VERSION;$('focusVersion').hidden=scoring;$('focusNewGamePortrait').hidden=$('focusNewGameSide').hidden=!scoring;$('focusPager').hidden=!scoring;$('focusRound').hidden=!scoring;$('focusUndo').hidden=!scoring;$('focusHistory').hidden=!scoring;$('focusBack').hidden=!history;$('focusResetDraw').hidden=!drawing;
+$('focusBar').hidden=!focusMode;$('focusTitle').textContent=scoring?L.scoreHeading(state).focus:history?'Vývoj skóre':'Rozlosování';$('focusVersion').textContent='v'+APP_VERSION;$('focusVersion').hidden=scoring;$('focusNewGamePortrait').hidden=$('focusNewGameSide').hidden=!scoring;$('focusPager').hidden=!scoring;$('focusRound').hidden=!scoring;$('focusUndo').hidden=!scoring;$('focusHistory').hidden=!scoring;$('focusBack').hidden=!history;$('focusResetDraw').hidden=!drawing;
 syncWake();if(scoring)requestAnimationFrame(render)
 }
 let nativeFull=false;
