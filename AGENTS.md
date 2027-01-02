@@ -7,3 +7,5 @@ Test every update with node --check app.js && node test.cjs && node wake.test.cj
 Dobrovolná podpora používá lokální support-dialog.js pro dialog a centrální veřejný soubor https://lubarek.cz/support-data.json načítaný výhradně po kliknutí. Zachovej odkaz https://lubarek.cz/podpora.html?app=score jako zálohu. Nevkládej platební údaje do aplikace ani nepřidávej analytické události.
 
 Nová sestava je do potvrzení pouze lokální návrh: výběr uložených i opakované přidávání nových jmen, limit 12, bez změny aktuální hry nebo uložených jmen při zrušení.
+
+Uložené pojmenované sestavy (max. 50) uchovávají výhradně jména a barvy lokálně; načtení je návrh nové partie a explicitní uložení/úprava/smazání sestavy nesmí změnit aktuální hru.

@@ -1,4 +1,4 @@
-# Counter 0.4.6
+# Counter 0.4.7
 
 Mobilní počítadlo skóre pro stolní hry, 1–12 hráčů, −1 vlevo a +1 vpravo na kartě, rychlé úpravy dole, vlastní přírůstek nebo nastavení skóre, zpět a vynulování. Losování využívá více souběžných touch pointerů; 3 sekundy po poslední změně sestavy rovnoměrně vybere prst pomocí crypto.getRandomValues. Po zvednutí zůstane vítěz označený. Hráči a partie se ukládají pouze na aktuálním zařízení. Volitelná anonymní statistika používání má izolovaný backend.
 
@@ -64,3 +64,5 @@ Na tabletu a PC se podle velikosti karet zvětšují nápisy ±1 a rychlé bodov
 0.4.6: dobrovolná podpora provozu se otevře přímo v aplikaci v dialogu nad rozehranou hrou. QR platba a údaje ke kopírování se načtou z centrálního souboru lubarek.cz až po klepnutí, bez odeslání údajů o partii. Původní odkaz zůstává jako záloha při vypnutém JavaScriptu nebo při chybě načtení.
 
 Nová sestava v 0.4.6: opakované přidávání nových hráčů tlačítkem Přidat nebo klávesou Enter, kombinace s uloženými jmény, počet vybraných, odebrání výběru a limit 12. Rozehraná hra i historie jmen zůstanou beze změny až do potvrzení nové hry.
+
+0.4.7: Pojmenované oblíbené sestavy hráčů včetně barev lze uložit, vybrat, upravit nebo smazat v dialogu Nová sestava. Ukládají se pouze v místním prohlížeči bez registrace; výběr a změny hráčů neovlivní aktuální partii před zahájením nové hry. Sestavy neobsahují skóre ani historii.

@@ -281,3 +281,14 @@ header .brand{min-width:0}header .brand>.logo{flex:none}header .brand>div{min-wi
 .lineup-count{font-weight:750;color:var(--mute);margin:10px 0}
 .lineup-error{font-size:14px;color:var(--gold);margin:8px 0 0}
 .lineup-error:empty{display:none}
+
+/* Local saved rosters */
+.lineup-current{width:100%;margin-bottom:4px;white-space:normal}
+#modalBody .lineup-preview{font-size:13px;margin:0 0 12px;overflow-wrap:anywhere;line-height:1.35}
+.lineup-group-save{border-top:1px solid var(--line);margin-top:16px;padding-top:4px}
+.lineup-group-save .rowBtns button{white-space:normal;font-size:14px;min-width:0}
+.lineup-group-save .danger{width:100%;margin-top:9px}
+#modalBody .lineup-group-save p{font-size:12px;line-height:1.35}
+
+.lineup-group-save summary{cursor:pointer;color:var(--gold);font-size:15px;font-weight:750;padding:10px 0;overflow-wrap:anywhere}
+:root[data-theme=light] .lineup-group-save summary{color:#76551b}

@@ -45,9 +45,39 @@ function applyScore(current,value,mode='delta'){
  return scoreFromUnits(units);
 }
 function randomIndex(length,random=()=>globalThis.crypto.getRandomValues(new Uint32Array(1))[0]){if(!Number.isInteger(length)||length<1)throw Error('Chybí hráči.');const limit=4294967296-(4294967296%length);let n;do{n=random()}while(n>=limit);return n%length}
-function initial(){return {roundProgress:{number:1,seen:[],carry:null},title:'Počítadlo skóre',players:[{id:'p1',name:'Hráč 1',score:0,color:0},{id:'p2',name:'Hráč 2',score:0,color:1}],history:[],names:[]}}
+function initial(){return {roundProgress:{number:1,seen:[],carry:null},title:'Počítadlo skóre',players:[{id:'p1',name:'Hráč 1',score:0,color:0},{id:'p2',name:'Hráč 2',score:0,color:1}],history:[],names:[],groups:[]}}
 function cleanNames(items){const seen=new Set();return (Array.isArray(items)?items:[]).filter(n=>typeof n==='string').map(n=>n.trim().slice(0,40)).filter(n=>n&&!/^Hráč \d+$/i.test(n)&&!seen.has(n.toLocaleLowerCase('cs'))&&seen.add(n.toLocaleLowerCase('cs'))).slice(0,100)}
-function normalize(s){if(!s||!Array.isArray(s.players)||s.players.length>12)return initial();const seen=new Set();if(s.players.some(p=>!p||typeof p.id!=='string'||seen.has(p.id)||!seen.add(p.id)||typeof p.name!=='string'||!validNumber(p.score)||!Number.isInteger(p.color)||!palette[p.color]))return initial();return {roundProgress:cleanRound(s.roundProgress,[...seen]),title:typeof s.title==='string'&&s.title.trim()?s.title.slice(0,60):'Počítadlo skóre',players:s.players.map(p=>({id:p.id,name:p.name.slice(0,40),score:p.score,color:p.color,...(validColor(p.customColor)?{customColor:p.customColor.toLowerCase()}: {})})),history:Array.isArray(s.history)?s.history.filter(h=>h&&typeof h.id==='string'&&seen.has(h.id)&&validNumber(h.before)&&validNumber(h.after)).slice(-10000).map(h=>({id:h.id,before:h.before,after:h.after,at:Number.isSafeInteger(h.at)&&h.at>0?h.at:null,...(h.roundBefore&&h.roundAfter?{roundBefore:cleanRound(h.roundBefore,[...seen]),roundAfter:cleanRound(h.roundAfter,[...seen]),round:Number.isInteger(h.round)&&h.round>=1?h.round:1}:{})})):[],names:cleanNames(Array.isArray(s.names)?s.names:s.players.map(p=>p.name))}}
+// Saved rosters contain only names and colors, never scores or game history.
+function groupPlayers(items){
+ const seen=new Set(),players=[];
+ for(const item of Array.isArray(items)?items:[]){
+  if(!item||typeof item.name!=='string')continue;
+  const name=item.name.trim().slice(0,40),key=name.toLocaleLowerCase('cs');if(!name||seen.has(key))continue;
+  seen.add(key);players.push({name,color:Number.isInteger(item.color)&&palette[item.color]?item.color:null,...(validColor(item.customColor)?{customColor:item.customColor.toLowerCase()}:{})});if(players.length===12)break;
+ }
+ const used=new Set(players.filter(p=>p.color!==null).map(p=>p.color));
+ for(const p of players)if(p.color===null){p.color=Math.max(0,palette.findIndex((_,i)=>!used.has(i)));used.add(p.color)}
+ return players;
+}
+function cleanGroups(items){
+ const ids=new Set(),names=new Set(),groups=[];
+ for(const item of Array.isArray(items)?items:[]){
+  if(!item||typeof item.id!=='string'||!item.id||item.id.length>100||typeof item.name!=='string')continue;
+  const name=item.name.trim().slice(0,60),key=name.toLocaleLowerCase('cs'),players=groupPlayers(item.players);
+  if(!name||!players.length||ids.has(item.id)||names.has(key))continue;
+  ids.add(item.id);names.add(key);groups.push({id:item.id,name,players});if(groups.length===50)break;
+ }
+ return groups;
+}
+function saveGroup(groups,id,name,players){
+ const current=cleanGroups(groups),label=typeof name==='string'?name.trim().slice(0,60):'',roster=groupPlayers(players);
+ if(!label)throw Error('Zadej název sestavy.');if(!roster.length)throw Error('Vyber alespoň jednoho hráče.');
+ if(current.some(g=>g.id!==id&&g.name.toLocaleLowerCase('cs')===label.toLocaleLowerCase('cs')))throw Error('Sestava s tímto názvem už existuje.');
+ const index=current.findIndex(g=>g.id===id);if(index<0&&current.length>=50)throw Error('Maximálně 50 uložených sestav.');
+ if(typeof id!=='string'||!id||id.length>100)throw Error('Neplatná sestava.');
+ const group={id,name:label,players:roster};if(index>=0)current[index]=group;else current.push(group);return current;
+}
+function normalize(s){if(!s||!Array.isArray(s.players)||s.players.length>12)return initial();const seen=new Set();if(s.players.some(p=>!p||typeof p.id!=='string'||seen.has(p.id)||!seen.add(p.id)||typeof p.name!=='string'||!validNumber(p.score)||!Number.isInteger(p.color)||!palette[p.color]))return initial();return {roundProgress:cleanRound(s.roundProgress,[...seen]),title:typeof s.title==='string'&&s.title.trim()?s.title.slice(0,60):'Počítadlo skóre',players:s.players.map(p=>({id:p.id,name:p.name.slice(0,40),score:p.score,color:p.color,...(validColor(p.customColor)?{customColor:p.customColor.toLowerCase()}: {})})),history:Array.isArray(s.history)?s.history.filter(h=>h&&typeof h.id==='string'&&seen.has(h.id)&&validNumber(h.before)&&validNumber(h.after)).slice(-10000).map(h=>({id:h.id,before:h.before,after:h.after,at:Number.isSafeInteger(h.at)&&h.at>0?h.at:null,...(h.roundBefore&&h.roundAfter?{roundBefore:cleanRound(h.roundBefore,[...seen]),roundAfter:cleanRound(h.roundAfter,[...seen]),round:Number.isInteger(h.round)&&h.round>=1?h.round:1}:{})})):[],names:cleanNames(Array.isArray(s.names)?s.names:s.players.map(p=>p.name)),groups:cleanGroups(s.groups)}}
 function cleanRound(value,ids){
 const number=Number.isInteger(value?.number)&&value.number>=1&&value.number<=9999?value.number:1;
 return {number,seen:[...new Set(Array.isArray(value?.seen)?value.seen.filter(id=>ids.includes(id)):[])],carry:ids.includes(value?.carry)?value.carry:null};
@@ -98,5 +128,5 @@ function focusViewport(innerHeight,visualHeight,screenHeight,scale=1){
  const gap=scale>1.01?0:Math.max(0,(screenHeight>0?screenHeight:height)-height);
  return {height,nativeGap:gap>=40?Math.min(20,gap):0};
 }
-const api={focusViewport,palette,quickScores,validColor,playerColors,cardDelta,createCardGesture,applyScore,parseScore,formatScore,scoreDifference,randomIndex,initial,normalize,removePlayers,cleanRound,advanceRound,setRound,setRoundNumber,sameRound,layout,rowLayout,cleanNames,buildSeries,rangeFor};if(typeof module!=='undefined')module.exports=api;else root.CounterLogic=api
+const api={focusViewport,palette,quickScores,validColor,playerColors,cardDelta,createCardGesture,applyScore,parseScore,formatScore,scoreDifference,randomIndex,initial,normalize,removePlayers,cleanRound,advanceRound,setRound,setRoundNumber,sameRound,layout,rowLayout,cleanNames,groupPlayers,cleanGroups,saveGroup,buildSeries,rangeFor};if(typeof module!=='undefined')module.exports=api;else root.CounterLogic=api
 })(typeof window==='undefined'?globalThis:window);
